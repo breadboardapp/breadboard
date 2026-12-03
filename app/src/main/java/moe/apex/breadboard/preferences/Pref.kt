@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Hd
@@ -179,6 +180,7 @@ enum class ToolbarAction(override val label: String, override val enabledIcon: I
     SHARE("Share", Icons.Rounded.Share),
     TOGGLE_HD("Toggle HD", Icons.Rounded.Hd),
     DOWNLOAD("Download", Icons.Rounded.Download),
+    Copy("Copy", Icons.Rounded.ContentCopy),
     FAVOURITE("Favourite", Icons.Rounded.Favorite),
     INFO("About", Icons.Rounded.Info)
 }
