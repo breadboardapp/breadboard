@@ -54,7 +54,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,15 +65,15 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
-import moe.apex.breadboard.R
 import moe.apex.breadboard.detailview.FlexibleImageGridDefaults
-import moe.apex.breadboard.social.SocialSite
-import moe.apex.breadboard.social.sortSocialSites
 import moe.apex.breadboard.image.ImageBoardRequirement
 import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
 import moe.apex.breadboard.navigation.ImageView
 import moe.apex.breadboard.preferences.Experiment
 import moe.apex.breadboard.preferences.LocalPreferences
+import moe.apex.breadboard.social.SocialSite
+import moe.apex.breadboard.social.sortSocialSites
+import moe.apex.breadboard.ui.theme.GoogleSansFlexWide
 import moe.apex.breadboard.util.BasicExpressiveContainer
 import moe.apex.breadboard.util.CHIP_SPACING
 import moe.apex.breadboard.util.LARGE_SPACER
@@ -100,7 +99,11 @@ private val MATCH_BOX_HEIGHT = 24.dp
 private val TITLE_HEIGHT = LARGE_SPACER.dp
 
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalLayoutApi::class
+)
 @Composable
 fun SauceNaoResultsScreen(
     navController: NavController,
@@ -126,8 +129,8 @@ fun SauceNaoResultsScreen(
 
         if (selectedImages.all {
                 it.imageSource.imageBoard.apiKeyRequirement == ImageBoardRequirement.REQUIRED &&
-                    prefs.authFor(it.imageSource, context) == null
-        } ) {
+                        prefs.authFor(it.imageSource, context) == null
+            }) {
             showToast(context, "Unable to open due to missing API keys.")
         } else {
             isImageViewerActive = true
@@ -190,8 +193,10 @@ fun SauceNaoResultsScreen(
         ) { currentState ->
             when (currentState) {
                 is ResultsState.Loading -> {
-                    Box(modifier = Modifier
-                        .padding(SMALL_LARGE_SPACER.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .padding(SMALL_LARGE_SPACER.dp)
+                    ) {
                         WideLinearWavyProgressIndicator(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -445,7 +450,10 @@ private fun SauceNaoResultItem(
                        I'm sure we'll find out eventually. */
                     Box(
                         modifier = Modifier
-                            .padding(top = MEDIUM_SPACER.dp, bottom = SMALL_SPACER.dp) // The site chips have their own padding already
+                            .padding(
+                                top = MEDIUM_SPACER.dp,
+                                bottom = SMALL_SPACER.dp
+                            ) // The site chips have their own padding already
                             .height(TITLE_HEIGHT),
                         contentAlignment = Alignment.CenterStart
                     ) {
@@ -463,7 +471,7 @@ private fun SauceNaoResultItem(
                             textAlign = TextAlign.Start,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily(Font(R.font.kumbh)),
+                            fontFamily = FontFamily.GoogleSansFlexWide,
                             modifier = Modifier.wrapContentHeight(unbounded = true)
                         )
                     }

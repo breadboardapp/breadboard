@@ -57,9 +57,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
@@ -151,16 +151,14 @@ import moe.apex.breadboard.preferences.LocalPreferences
 import moe.apex.breadboard.preferences.ToolbarAction
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.ui.theme.BreadboardTheme
-import moe.apex.breadboard.ui.theme.Typography
 import moe.apex.breadboard.util.ApiKeyPrompt
 import moe.apex.breadboard.util.CombinedClickableAction
-import moe.apex.breadboard.util.showToast
 import moe.apex.breadboard.util.FullscreenLoadingSpinner
 import moe.apex.breadboard.util.HorizontalFloatingToolbarOptionalFab
 import moe.apex.breadboard.util.MEDIUM_SPACER
 import moe.apex.breadboard.util.MorphableRoundedPolygon
-import moe.apex.breadboard.util.PromptType
 import moe.apex.breadboard.util.MustSetLocation
+import moe.apex.breadboard.util.PromptType
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
 import moe.apex.breadboard.util.SMALL_SPACER
 import moe.apex.breadboard.util.StorageLocationSelection
@@ -169,10 +167,11 @@ import moe.apex.breadboard.util.downloadImage
 import moe.apex.breadboard.util.downloadImageToClipboard
 import moe.apex.breadboard.util.fixLink
 import moe.apex.breadboard.util.isWebLink
+import moe.apex.breadboard.util.morphingBackground
 import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.util.rememberIsBlurEnabled
 import moe.apex.breadboard.util.saveUriToPref
-import moe.apex.breadboard.util.morphingBackground
+import moe.apex.breadboard.util.showToast
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
 import java.net.SocketTimeoutException
 import java.util.concurrent.ExecutionException
@@ -180,7 +179,8 @@ import kotlin.math.roundToInt
 
 
 private const val VIDEO_PRIMARY_CONTROL_SIZE_DP = 60
-private const val MAX_ZOOM_FOR_PAGE_CHANGE = 0.075f // Allow page change if zoomed in less than 7.5%, allowing for some leniency when the user is trying to quickly zoom out and swipe to the next image before the animation is fully finished.
+private const val MAX_ZOOM_FOR_PAGE_CHANGE =
+    0.075f // Allow page change if zoomed in less than 7.5%, allowing for some leniency when the user is trying to quickly zoom out and swipe to the next image before the animation is fully finished.
 
 
 private fun isUsingWiFi(context: Context): Boolean {
@@ -224,7 +224,9 @@ private fun LargeImageView(
         derivedStateOf { activeZoomState?.zoomFraction.let { it == null || it < 0.10 } }
     }
     val zoomFractionAllowsPageChange by remember {
-        derivedStateOf { activeZoomState?.zoomFraction?.let { it < MAX_ZOOM_FOR_PAGE_CHANGE } ?: true }
+        derivedStateOf {
+            activeZoomState?.zoomFraction?.let { it < MAX_ZOOM_FOR_PAGE_CHANGE } ?: true
+        }
     }
 
     LaunchedEffect(allImages.size) {
@@ -334,11 +336,12 @@ private fun ImagesPager(
             }
         }
 
-        val gestures = if (imageAtIndex.isVideo || (isBarelyZoomedIn && zoomState.isAnimationRunning)) {
-            EnabledZoomGestures.None
-        } else {
-            EnabledZoomGestures.ZoomAndPan
-        }
+        val gestures =
+            if (imageAtIndex.isVideo || (isBarelyZoomedIn && zoomState.isAnimationRunning)) {
+                EnabledZoomGestures.None
+            } else {
+                EnabledZoomGestures.ZoomAndPan
+            }
 
         Box(
             modifier = Modifier.zoomable(
@@ -384,7 +387,11 @@ private fun LargeImageToolbar(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
-    val preferHd = viewModel.rememberImageHdQualityPreference(currentImage, prefs.dataSaver, isUsingWiFi(context))
+    val preferHd = viewModel.rememberImageHdQualityPreference(
+        currentImage,
+        prefs.dataSaver,
+        isUsingWiFi(context)
+    )
 
     val storageLocation = prefs.storageLocation
     val favouriteImages = prefs.favouriteImages
@@ -669,14 +676,15 @@ fun LazyLargeImageView(
     LaunchedEffect(Unit) {
         try {
             image = if (isMd5) imageSource.imageBoard.loadImageMd5(id, auth)
-                    else imageSource.imageBoard.loadImage(id, auth)
+            else imageSource.imageBoard.loadImage(id, auth)
         } catch (e: Exception) {
             if (e is ExecutionException && e.cause is SocketTimeoutException) {
                 showToast(context, "Connection timed out")
             }
             /* Set `failedAuth` to `true` if the image failed to load despite
                the image board requiring an API key (and an API key is already set). */
-            failedAuth = imageSource.imageBoard.apiKeyRequirement == ImageBoardRequirement.REQUIRED && auth != null
+            failedAuth =
+                imageSource.imageBoard.apiKeyRequirement == ImageBoardRequirement.REQUIRED && auth != null
             Log.e("LazyLargeImageView", "Error loading image", e)
         }
         isLoading = false
@@ -711,7 +719,7 @@ private fun ImageNotFound() {
     ) {
         Text(
             text = "Image not found :(",
-            style = Typography.titleLarge
+            style = MaterialTheme.typography.titleLarge
         )
     }
 }
@@ -753,7 +761,8 @@ fun LargeImage(image: Image) {
     val viewModel = getGlobalViewModel()
 
     val prefs = LocalPreferences.current
-    val preferHd = viewModel.rememberImageHdQualityPreference(image, prefs.dataSaver, isUsingWiFi(context))
+    val preferHd =
+        viewModel.rememberImageHdQualityPreference(image, prefs.dataSaver, isUsingWiFi(context))
 
     /* Poor method of the preliminary work to get rounded corners for favourites saved before
        we started saving the aspect ratio. */
@@ -1043,10 +1052,12 @@ fun LargeVideo(image: Image, isCurrentPage: Boolean, onLongClick: (() -> Unit)? 
                                 viewModel.setUserMutePreference(false)
                                 return@onKeyEvent true
                             }
+
                             Key.M -> {
                                 viewModel.setUserMutePreference(!muted)
                                 return@onKeyEvent true
                             }
+
                             Key.Spacebar -> {
                                 if (player.isPlaying) {
                                     player.pause()
@@ -1161,7 +1172,8 @@ fun LargeVideo(image: Image, isCurrentPage: Boolean, onLongClick: (() -> Unit)? 
                                             wasPlaying = true
                                         }
                                         player.userDragging = true
-                                        player.sliderPos = v // Yes this is still needed despite the above
+                                        player.sliderPos =
+                                            v // Yes this is still needed despite the above
                                     },
                                     onValueChangeFinished = {
                                         player.userDragging = false
@@ -1279,7 +1291,8 @@ fun OffsetBasedLargeImageView(
                 snapTo(offsetPx)
             }
             hide()
-        } catch (_: Exception) { }
+        } catch (_: Exception) {
+        }
     }
 
     if (isActive) {
