@@ -19,8 +19,8 @@ import moe.apex.breadboard.prefs
 import moe.apex.breadboard.ui.theme.doesSystemSupportDarkTheme
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +71,27 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                     )
                 }
                 item {
+                    EnumPref(
+                        title = "Font",
+                        summary = currentSettings.font.label,
+                        enumItems = FontOption.entries,
+                        selectedItem = currentSettings.font,
+                        onSelection = {
+                            scope.launch {
+                                preferencesRepository.updatePref(
+                                    PreferenceKeys.FONT,
+                                    it
+                                )
+                            }
+                        }
+                    )
+                }
+                item {
                     ReorderablePref(
                         title = "Reorder image actions",
                         dialogTitle = "Image actions",
                         summary = "Customise the order of actions in the image viewer. The top " +
-                                  "action will be displayed separately in its own dedicated button.",
+                                "action will be displayed separately in its own dedicated button.",
                         items = currentSettings.imageViewerActions
                     ) {
                         scope.launch {
@@ -154,7 +170,7 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                         checked = currentSettings.defaultBrowseTab == BrowseTab.FOLLOWING,
                         title = "Prefer Following tab",
                         summary = "By default, open the Following tab instead of the For You " +
-                                  "tab on the Browse page.",
+                                "tab on the Browse page.",
                     ) { following ->
                         scope.launch {
                             preferencesRepository.updatePref(

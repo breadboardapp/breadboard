@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 import moe.apex.breadboard.R
 
 // Set of Material typography styles to start with
-val Typography = Typography(
+private val DefaultTypography = Typography(
     bodyLarge = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 18.sp,
@@ -57,13 +57,32 @@ val Typography = Typography(
 )
 
 val Typography.searchField: TextStyle
-    get() = Typography.bodyLarge.copy(fontSize = 16.sp)
+    get() = bodyLarge.copy(fontSize = 16.sp)
 
 val Typography.prefTitle: TextStyle
-    get() = Typography().bodyLarge.copy(
+    get() = bodyLarge.copy(
         fontSize = 16.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.sp,
         fontFamily = FontFamily(Font(R.font.kumbh)),
         fontWeight = FontWeight.Bold
     )
+
+val SystemTypography = DefaultTypography
+val GoogleSansFlexTypography = DefaultTypography.copy(
+    displayLarge = DefaultTypography.displayLarge.copy(fontFamily = FontFamily.GoogleSansFlex),
+    displayMedium = DefaultTypography.displayMedium.copy(fontFamily = FontFamily.GoogleSansFlex),
+    displaySmall = DefaultTypography.displaySmall.copy(fontFamily = FontFamily.GoogleSansFlex),
+    //headlineLarge = DefaultTypography.headlineLarge.copy(fontFamily = FontFamily.GoogleSansFlex),
+    //headlineMedium = DefaultTypography.headlineMedium.copy(fontFamily = FontFamily.GoogleSansFlex),
+    //headlineSmall = DefaultTypography.headlineSmall.copy(fontFamily = FontFamily.GoogleSansFlex),
+    //titleLarge = DefaultTypography.titleLarge.copy(fontFamily = FontFamily.GoogleSansFlex),
+    titleMedium = DefaultTypography.titleMedium.copy(fontFamily = FontFamily.GoogleSansFlex),
+    titleSmall = DefaultTypography.titleSmall.copy(fontFamily = FontFamily.GoogleSansFlex),
+    bodyLarge = DefaultTypography.bodyLarge.copy(fontFamily = FontFamily.GoogleSansFlex),
+    bodyMedium = DefaultTypography.bodyMedium.copy(fontFamily = FontFamily.GoogleSansFlex),
+    bodySmall = DefaultTypography.bodySmall.copy(fontFamily = FontFamily.GoogleSansFlex),
+    labelLarge = DefaultTypography.labelLarge.copy(fontFamily = FontFamily.GoogleSansFlex),
+    labelMedium = DefaultTypography.labelMedium.copy(fontFamily = FontFamily.GoogleSansFlex),
+    //labelSmall = DefaultTypography.labelSmall.copy(fontFamily = FontFamily.GoogleSansFlex)
+)
