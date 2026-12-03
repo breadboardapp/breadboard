@@ -83,7 +83,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -108,6 +107,7 @@ import moe.apex.breadboard.prefs
 import moe.apex.breadboard.social.SocialEntry
 import moe.apex.breadboard.social.SocialSite
 import moe.apex.breadboard.ui.theme.BreadboardTheme
+import moe.apex.breadboard.ui.theme.GoogleSansFlexWide
 import moe.apex.breadboard.util.AiWarning
 import moe.apex.breadboard.util.LARGE_SPACER
 import moe.apex.breadboard.util.LargeVerticalSpacer
@@ -137,7 +137,11 @@ import kotlin.random.Random
 fun ArtistProfileScreen(
     artistTag: String,
     originImageSource: ImageSource,
-    viewModel: ArtistProfileViewModel = viewModel(key = artistTag) { ArtistProfileViewModel(artistTag) },
+    viewModel: ArtistProfileViewModel = viewModel(key = artistTag) {
+        ArtistProfileViewModel(
+            artistTag
+        )
+    },
     navController: NavController
 ) {
     val artist by viewModel.artistProfile.collectAsState()
@@ -214,7 +218,13 @@ fun ArtistProfileScreen(
                     },
                     onClick = {
                         if (context is DeepLinkActivity) {
-                            context.startActivity(createSearchIntent(context, originImageSource, artistTag))
+                            context.startActivity(
+                                createSearchIntent(
+                                    context,
+                                    originImageSource,
+                                    artistTag
+                                )
+                            )
                         } else {
                             navController.navigate(Results(originImageSource, listOf(artistTag)))
                         }
@@ -362,7 +372,8 @@ private fun SplitProfileLayout(
             if (hasAi) {
                 AiWarning(
                     modifier = Modifier.padding(top = MEDIUM_LARGE_SPACER.dp),
-                    text = "This user has been known to generate images with AI.")
+                    text = "This user has been known to generate images with AI."
+                )
             }
         }
         FlexibleImageGrid(
@@ -397,7 +408,7 @@ private fun SplitProfileLayout(
 
 
 @Composable
-private fun ArtistToolbar(artistTag: String, ) {
+private fun ArtistToolbar(artistTag: String) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val prefs = LocalPreferences.current
@@ -683,7 +694,8 @@ private fun ArtistHeader(
                     )
                 } else {
                     // If no images to show, just show a solid colour based on their name.
-                    val painter = remember { ColorPainter(generateColours(false, artist.name).first) }
+                    val painter =
+                        remember { ColorPainter(generateColours(false, artist.name).first) }
                     androidx.compose.foundation.Image(
                         painter = painter,
                         contentDescription = null,
@@ -708,7 +720,7 @@ private fun ArtistHeader(
                             maxFontSize = 48.sp
                         ),
                         maxLines = 1,
-                        fontFamily = FontFamily(Font(R.font.special_gothic_one_expanded)),
+                        fontFamily = FontFamily.GoogleSansFlexWide,
                         fontWeight = FontWeight.Bold
                     )
                     artist.otherNames.takeIf { it.isNotEmpty() }?.let {
@@ -745,8 +757,8 @@ private fun ArtistHeader(
 private fun SocialChip(
     site: SocialSite,
     socialProfiles: List<SocialEntry>,
-    onClick: (String) -> Unit)
-{
+    onClick: (String) -> Unit
+) {
     var showDropdown by remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(if (showDropdown) 180f else 0f)
     val hasDropdownAvailable = remember { socialProfiles.size > 1 || site == SocialSite.OTHER }

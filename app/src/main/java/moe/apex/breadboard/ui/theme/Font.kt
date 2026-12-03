@@ -20,5 +20,19 @@ private val _GoogleSansFlex = FontFamily(
     }
 )
 
+private val _GoogleSansFlexWide = FontFamily(
+    Font(
+        resId = R.font.google_sans_flex,
+        weight = FontWeight(800),
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(800),
+            FontVariation.width(120f)
+        )
+    )
+)
+
 internal val FontFamily.Companion.GoogleSansFlex: FontFamily
     get() = _GoogleSansFlex
+
+internal val FontFamily.Companion.GoogleSansFlexWide: FontFamily
+    get() = _GoogleSansFlexWide

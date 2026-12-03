@@ -2,11 +2,9 @@ package moe.apex.breadboard.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import moe.apex.breadboard.R
 
 // Set of Material typography styles to start with
 private val DefaultTypography = Typography(
@@ -26,7 +24,6 @@ private val DefaultTypography = Typography(
         letterSpacing = 0.2.sp
     ),
     labelSmall = Typography().labelSmall.copy(
-        fontFamily = FontFamily(Font(R.font.kumbh)),
         fontWeight = FontWeight.Black,
         fontSize = 10.sp,
         lineHeight = 10.sp
@@ -37,21 +34,19 @@ private val DefaultTypography = Typography(
         letterSpacing = 0.sp
     ),
     titleMedium = Typography().titleMedium.copy(
-        fontFamily = FontFamily(Font(R.font.kumbh)),
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
     ),
     headlineMedium = Typography().headlineMedium.copy(
-        fontFamily = FontFamily(Font(R.font.special_gothic_one_expanded)),
+        fontFamily = FontFamily.GoogleSansFlexWide,
         fontWeight = FontWeight.Normal,
         fontSize = 30.sp
     ),
     headlineSmall = Typography().headlineSmall.copy(
-        fontFamily = FontFamily(Font(R.font.kumbh)),
         fontWeight = FontWeight.Bold
     ),
     titleLarge = Typography().titleLarge.copy(
-        fontFamily = FontFamily(Font(R.font.special_gothic_one_expanded)),
+        fontFamily = FontFamily.GoogleSansFlexWide,
         fontWeight = FontWeight.Normal,
     )
 )
@@ -64,8 +59,7 @@ val Typography.prefTitle: TextStyle
         fontSize = 16.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.sp,
-        fontFamily = FontFamily(Font(R.font.kumbh)),
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Medium
     )
 
 val SystemTypography = DefaultTypography
