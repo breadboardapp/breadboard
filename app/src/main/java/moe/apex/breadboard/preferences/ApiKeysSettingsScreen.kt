@@ -1,5 +1,6 @@
 package moe.apex.breadboard.preferences
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -47,12 +49,13 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import moe.apex.breadboard.R
 import moe.apex.breadboard.image.ImageBoardRequirement
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.SMALL_SPACER
 import moe.apex.breadboard.util.TINY_SPACER
 import moe.apex.breadboard.util.TitleSummary
@@ -61,9 +64,12 @@ import moe.apex.breadboard.util.navBarHeight
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
 
 
-private enum class ApiKeyField(val label: String, val hide: Boolean) {
-    USER("User ID/name", false),
-    KEY("API key", true)
+private enum class ApiKeyField(
+    @StringRes val label: Int,
+    val hide: Boolean
+) {
+    USER(R.string.settings_api_keys_dialog_username_field, false),
+    KEY(R.string.settings_api_keys_dialog_api_key_field, true)
 }
 
 
@@ -106,13 +112,15 @@ fun ApiKeysSettingsScreen(
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "API keys",
+                title = stringResource(R.string.settings_api_keys_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
         },
         addBottomPadding = addBottomPadding
     ) {
+        // TODO: Make LazyExpressiveGroup take a @Composable slot or something
+        val contentSourcesTitle = stringResource(R.string.settings_api_keys_content_sources_title)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -124,29 +132,30 @@ fun ApiKeysSettingsScreen(
                     + PaddingValues(MEDIUM_SPACER.dp)
         ) {
             LazyExpressiveGroup(
-                title = "Content sources",
+                title = contentSourcesTitle,
                 desiredTopPadding = null
             ) {
                 for (imageBoard in ImageSource.entries) {
                     item {
                         val requirement = imageBoard.imageBoard.apiKeyRequirement
                         val auth = currentSettings.imageBoardAuths[imageBoard]
+                        val summary = when {
+                            auth != null -> R.string.settings_api_keys_api_key_summary_set
+                            requirement == ImageBoardRequirement.NOT_NEEDED -> R.string.settings_api_keys_api_key_summary_not_required
+                            requirement == ImageBoardRequirement.RECOMMENDED -> R.string.settings_api_keys_api_key_summary_recommended
+                            requirement == ImageBoardRequirement.REQUIRED -> R.string.settings_api_keys_api_key_summary_required
+                            else -> R.string.settings_api_keys_api_key_summary_set
+                        }
 
                         TitleSummary(
                             title = imageBoard.label,
-                            summary = when (requirement) {
-                                ImageBoardRequirement.NOT_NEEDED -> "${imageBoard.label} does not require an API key."
-                                ImageBoardRequirement.RECOMMENDED -> "${imageBoard.label} provides a better experience with an API key. " +
-                                        if (auth == null) "Tap to set." else ""
-                                ImageBoardRequirement.REQUIRED -> "${imageBoard.label} requires an API key. " +
-                                        if (auth == null) "Tap to set." else ""
-                            },
+                            summary = stringResource(summary, imageBoard.label),
                             enabled = requirement != ImageBoardRequirement.NOT_NEEDED,
                             trailingIcon = if (imageBoard == currentSettings.imageSource) {
                                 {
                                     Icon(
                                         imageVector = Icons.Rounded.Star,
-                                        contentDescription = "This is your current image source.",
+                                        contentDescription = stringResource(R.string.settings_api_keys_api_key_current_title),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -185,12 +194,11 @@ fun ApiKeysSettingsScreen(
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Set SauceNAO API key",
+                        title = stringResource(R.string.settings_api_keys_saucenao_api_key_title),
                         summary = if (currentSettings.saucenaoApiKey.isNotEmpty()) {
-                            "API key is set."
+                            stringResource(R.string.settings_api_keys_api_key_summary_set)
                         } else {
-                            "An API key is required to use reverse image search with SauceNAO. " +
-                            "Tap to set."
+                            stringResource(R.string.settings_api_keys_saucenao_api_key_summary)
                         }
                     ) {
                         apiKeyDialogData = ApiKeyDialogData(
@@ -226,7 +234,9 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
 
     val context = LocalContext.current
 
-    val userInput = remember { data.type.fields.map { it to (data.defaultValues[it] ?: "") }.toMutableStateMap() }
+    val userInput = remember {
+        data.type.fields.map { it to (data.defaultValues[it] ?: "") }.toMutableStateMap()
+    }
 
     AlertDialog(
         onDismissRequest = data.onDismissRequest,
@@ -236,7 +246,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Set API key")
+                Text(stringResource(R.string.settings_api_keys_dialog_title))
 
                 // Only allow query param entry on full type
                 if (data.type == ApiKeyDialogType.FULL) {
@@ -245,7 +255,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(
                                 imageVector = Icons.Rounded.MoreVert,
-                                contentDescription = "Options"
+                                contentDescription = stringResource(R.string.action_options)
                             )
                         }
                         DropdownMenu(
@@ -254,8 +264,13 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = MaterialTheme.shapes.small
                         ) {
+                            val label = if (inQueryParamMode) {
+                                stringResource(R.string.settings_api_keys_dialog_enter_normally)
+                            } else {
+                                stringResource(R.string.settings_api_keys_dialog_enter_query_string)
+                            }
                             DropdownMenuItem(
-                                text = { Text(if (inQueryParamMode) "Enter credentials normally" else "Enter query string") },
+                                text = { Text(label) },
                                 onClick = {
                                     inQueryParamMode = !inQueryParamMode
                                     showMenu = false
@@ -272,7 +287,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                     if (it) {
                         PreferenceTextBox(
                             value = queryString,
-                            label = "Query string",
+                            label = stringResource(R.string.settings_api_keys_dialog_query_string_field),
                             obscured = false,
                             keyboardType = KeyboardType.Uri,
                             isError = !isQueryStringValid && queryString.isNotEmpty()
@@ -284,7 +299,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                         if (data.type == ApiKeyDialogType.SIMPLE) {
                             PreferenceTextBox(
                                 value = userInput[ApiKeyField.KEY] ?: "",
-                                label = ApiKeyField.KEY.label,
+                                label = stringResource(ApiKeyField.KEY.label),
                                 obscured = ApiKeyField.KEY.hide
                             ) {
                                 userInput[ApiKeyField.KEY] = it.trim()
@@ -294,7 +309,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                                 for (entry in data.type.fields) {
                                     PreferenceTextBox(
                                         value = userInput[entry] ?: "",
-                                        label = entry.label,
+                                        label = stringResource(entry.label),
                                         obscured = entry.hide
                                     ) {
                                         userInput[entry] = it.trim()
@@ -320,7 +335,7 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                         }
 
                         withLink(link) {
-                            append("Find your credentials...")
+                            append(stringResource(R.string.settings_api_keys_dialog_find_credentials))
                         }
                     }
 
@@ -363,12 +378,12 @@ private fun FlexibleAuthDialog(data: ApiKeyDialogData) {
                     }
                 }
             ) {
-                Text("Save")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = data.onDismissRequest) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

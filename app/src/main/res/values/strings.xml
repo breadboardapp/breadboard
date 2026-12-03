@@ -1,3 +1,66 @@
 <resources>
     <string name="app_name">Breadboard</string>
+
+    <!-- Actions -->
+    <string name="action_navigate_up">Navigate up</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_options">Options</string>
+    <string name="action_more">More</string>
+    <string name="action_info">Info</string>
+    <string name="action_download">Download</string>
+    <string name="action_share">Share</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+
+    <!-- General -->
+    <string name="settings_general_title">General</string>
+    <string name="settings_general_summary">Content source, search history, and links.</string>
+    <string name="settings_general_content_source_title">Content source</string>
+    <string name="settings_general_manage_api_keys_title">Manage API keys</string>
+    <string name="settings_general_manage_api_keys_summary_required">%1$s requires an API key. Set one here.</string>
+    <string name="settings_general_manage_api_keys_summary_recommended">%1$s requires an API key for the best experience. Set one here.</string>
+    <string name="settings_general_manage_api_keys_summary_not_required">%1$s does not require an API key, but you can manage others here.</string>
+    <string name="settings_general_save_search_history_title">Save search history</string>
+    <string name="settings_general_save_search_history_summary">Save your 10 most recent searches. When this is disabled, your search history will be cleared and Breadboard will not save future searches.</string>
+    <string name="settings_general_share_embeddable_links_title">Share embeddable links</string>
+    <string name="settings_general_share_embeddable_links_summary">When sharing an image, use a link that embeds better on external platforms when possible.</string>
+    <string name="settings_general_share_embeddable_links_info">When embeddable links are enabled, sharing an image may use an alternative link depending on the source.\n\nBilibili links are transformed into vxbilibili.com\nBluesky links are transformed into fxbsky.app\nPixiv links are transformed into phixiv.net\nTwitter links are transformed into fxtwitter.com\nWeibo links are transformed into fxweibo.com.</string>
+
+    <!-- API keys -->
+    <string name="settings_api_keys_title">API keys</string>
+    <string name="settings_api_keys_summary">Manage your personal API keys.</string>
+    <string name="settings_api_keys_content_sources_title">Content sources</string>
+    <string name="settings_api_keys_api_key_summary_set">API key is set.</string>
+    <string name="settings_api_keys_api_key_summary_required">%1$s requires an API key. Tap to set.</string>
+    <string name="settings_api_keys_api_key_summary_recommended">%1$s provides a better experience with an API key. Tap to set.</string>
+    <string name="settings_api_keys_api_key_summary_not_required">%1$s does not require an API key.</string>
+    <string name="settings_api_keys_api_key_current_title">This is your current image source.</string>
+    <string name="settings_api_keys_saucenao_api_key_title">Set SauceNAO API key</string>
+    <string name="settings_api_keys_saucenao_api_key_summary">An API key is required to use reverse image search with SauceNAO. Tap to set.</string>
+    <string name="settings_api_keys_dialog_title">Set API key</string>
+    <string name="settings_api_keys_dialog_find_credentials">Find your credentials…</string>
+    <string name="settings_api_keys_dialog_enter_normally">Enter credentials normally</string>
+    <string name="settings_api_keys_dialog_enter_query_string">Enter query string</string>
+    <string name="settings_api_keys_dialog_username_field">User ID/name</string>
+    <string name="settings_api_keys_dialog_api_key_field">API key</string>
+    <string name="settings_api_keys_dialog_query_string_field">Query string</string>
+
+    <!-- Content -->
+    <string name="settings_content_title">Content</string>
+    <string name="settings_content_summary">Blocked tags, recommendations, AI filtering, and video settings.</string>
+
+    <!-- Appearance and behaviour -->
+    <string name="settings_appearance_title">Appearance and behaviour</string>
+    <string name="settings_appearance_summary">Appearance, layout, and behaviour options.</string>
+
+    <!-- Data and storage -->
+    <string name="settings_data_and_storage_title">Data and storage</string>
+    <string name="settings_data_and_storage_summary">Data saver, downloads, and import/export.</string>
+
+    <!-- About -->
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_summary">Breadboard info and licences.</string>
 </resources>

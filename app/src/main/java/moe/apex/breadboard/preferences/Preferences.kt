@@ -37,8 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import moe.apex.breadboard.R
 import moe.apex.breadboard.navigation.AboutSettings
 import moe.apex.breadboard.navigation.ApiKeysSettings
 import moe.apex.breadboard.navigation.ContentSettings
@@ -49,8 +51,8 @@ import moe.apex.breadboard.navigation.LayoutSettings
 import moe.apex.breadboard.ui.theme.shouldUseDarkTheme
 import moe.apex.breadboard.util.ChevronRight
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.util.generateColours
 
@@ -70,7 +72,7 @@ fun PreferencesScreen(navController: NavHostController) {
                 IconButton(onClick = { isDropdownVisible = true }) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = "More"
+                        contentDescription = stringResource(R.string.action_more)
                     )
                 }
                 DropdownMenu(
@@ -107,8 +109,8 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "General",
-                        summary = "Content source, search history, and links.",
+                        title = stringResource(R.string.settings_general_title),
+                        summary = stringResource(R.string.settings_general_summary),
                         leadingIcon = {
                             ContainedIcon(imageVector = Icons.Rounded.Settings, label = "General")
                         },
@@ -120,8 +122,8 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "API keys",
-                        summary = "Manage your personal API keys.",
+                        title = stringResource(R.string.settings_api_keys_title),
+                        summary = stringResource(R.string.settings_api_keys_summary),
                         leadingIcon = {
                             ContainedIcon(imageVector = Icons.Rounded.Key, label = "API keys")
                         },
@@ -133,8 +135,8 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Content",
-                        summary = "Blocked tags, recommendations, AI filtering, and video settings.",
+                        title = stringResource(R.string.settings_content_title),
+                        summary = stringResource(R.string.settings_content_summary),
                         leadingIcon = {
                             ContainedIcon(imageVector = Icons.Rounded.Visibility, label = "Content")
                         },
@@ -146,11 +148,14 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Appearance and behaviour",
-                        summary = "Appearance, layout, and behaviour options.",
+                        title = stringResource(R.string.settings_appearance_title),
+                        summary = stringResource(R.string.settings_appearance_summary),
                         leadingIcon = {
                             // Keeping the original label here for colour reasons
-                            ContainedIcon(imageVector = Icons.Rounded.Dashboard, label = "Behaviour and layout")
+                            ContainedIcon(
+                                imageVector = Icons.Rounded.Dashboard,
+                                label = "Behaviour and layout"
+                            )
                         },
                         trailingIcon = { ChevronRight() }
                     ) {
@@ -160,10 +165,13 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Data and storage",
-                        summary = "Data saver, downloads, and import/export.",
+                        title = stringResource(R.string.settings_data_and_storage_title),
+                        summary = stringResource(R.string.settings_data_and_storage_summary),
                         leadingIcon = {
-                            ContainedIcon(imageVector = Icons.Rounded.Storage, label = "Data and storage")
+                            ContainedIcon(
+                                imageVector = Icons.Rounded.Storage,
+                                label = "Data and storage"
+                            )
                         },
                         trailingIcon = { ChevronRight() }
                     ) {
@@ -173,8 +181,8 @@ fun PreferencesScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "About",
-                        summary = "Breadboard info and licenses.",
+                        title = stringResource(R.string.settings_about_title),
+                        summary = stringResource(R.string.settings_about_summary),
                         leadingIcon = {
                             ContainedIcon(imageVector = Icons.Rounded.Info, label = "About")
                         },

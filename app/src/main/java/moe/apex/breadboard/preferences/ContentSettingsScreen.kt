@@ -17,9 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import moe.apex.breadboard.R
 import moe.apex.breadboard.navigation.BlockedTagsSettings
 import moe.apex.breadboard.navigation.RecommendationsSettings
 import moe.apex.breadboard.prefs
@@ -27,8 +29,8 @@ import moe.apex.breadboard.util.AgeVerification
 import moe.apex.breadboard.util.ChevronRight
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
 
@@ -54,7 +56,7 @@ fun ContentSettingsScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "Content",
+                title = stringResource(R.string.settings_content_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -136,7 +138,7 @@ fun ContentSettingsScreen(navController: NavHostController) {
                         checked = currentSettings.saucenaoAllowNsfw,
                         title = "Show all matches",
                         summary = "Show all results when searching SauceNAO, " +
-                                  "including ones that may contain explicit content."
+                                "including ones that may contain explicit content."
                     ) {
                         if (!AgeVerification.hasVerifiedAge(currentSettings)) {
                             showAgeVerificationDialog = true
@@ -158,15 +160,15 @@ fun ContentSettingsScreen(navController: NavHostController) {
                         checked = currentSettings.filterRatingsLocally,
                         title = "Filter ratings locally",
                         summary = "Rather than appending the selected ratings to the search query, " +
-                                  "filter the results by rating after searching.",
+                                "filter the results by rating after searching.",
                         infoText = "Danbooru limits searches to 2 tags " +
-                                   "(which includes ratings) without an API key.\n\n" +
-                                   "Enabling this option will allow you to filter by rating " +
-                                   "on all sources without an API key, and also let you filter " +
-                                   "ratings mid-search, but may cause less results to be shown " +
-                                   "at once, resulting in slightly higher data usage.\n\n" +
-                                   "Yande.re always requires this option.\n\n" +
-                                   "If you're unsure, keep this option enabled."
+                                "(which includes ratings) without an API key.\n\n" +
+                                "Enabling this option will allow you to filter by rating " +
+                                "on all sources without an API key, and also let you filter " +
+                                "ratings mid-search, but may cause less results to be shown " +
+                                "at once, resulting in slightly higher data usage.\n\n" +
+                                "Yande.re always requires this option.\n\n" +
+                                "If you're unsure, keep this option enabled."
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -181,12 +183,12 @@ fun ContentSettingsScreen(navController: NavHostController) {
                         checked = currentSettings.profilesForAllTags,
                         title = "View profile for general tags",
                         summary = "Replace the search option in the menu for general tags with " +
-                                  "an option to view its profile.",
+                                "an option to view its profile.",
                         infoText = "Not all artists are categorised by the image boards, " +
-                                   "meaning the profile option would normally be unavailable for " +
-                                   "their tag.\n\n" +
-                                   "This option forces the profile option to appear for every " +
-                                   "tag without a dedicated category."
+                                "meaning the profile option would normally be unavailable for " +
+                                "their tag.\n\n" +
+                                "This option forces the profile option to appear for every " +
+                                "tag without a dedicated category."
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(

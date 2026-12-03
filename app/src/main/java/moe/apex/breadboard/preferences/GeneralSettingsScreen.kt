@@ -17,9 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import moe.apex.breadboard.R
 import moe.apex.breadboard.image.ImageBoardRequirement
 import moe.apex.breadboard.navigation.ApiKeysSettings
 import moe.apex.breadboard.prefs
@@ -27,8 +29,8 @@ import moe.apex.breadboard.util.AgeVerification
 import moe.apex.breadboard.util.ChevronRight
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
 
@@ -55,7 +57,7 @@ fun GeneralSettingsScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "General",
+                title = stringResource(R.string.settings_general_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -71,12 +73,15 @@ fun GeneralSettingsScreen(navController: NavHostController) {
             LazyExpressiveGroup(desiredTopPadding = null) {
                 item {
                     EnumPref(
-                        title = "Content source",
+                        title = stringResource(R.string.settings_general_content_source_title),
                         summary = currentSettings.imageSource.label,
                         enumItems = ImageSource.entries,
                         selectedItem = currentSettings.imageSource,
                         onSelection = {
-                            if (it == ImageSource.R34 && !AgeVerification.hasVerifiedAge(currentSettings)) {
+                            if (it == ImageSource.R34 && !AgeVerification.hasVerifiedAge(
+                                    currentSettings
+                                )
+                            ) {
                                 showAgeVerificationDialog = true
                                 return@EnumPref
                             }
@@ -92,15 +97,15 @@ fun GeneralSettingsScreen(navController: NavHostController) {
                 }
                 item {
                     val authType = currentSettings.imageSource.imageBoard.apiKeyRequirement
+                    val summary = when (authType) {
+                        ImageBoardRequirement.REQUIRED -> R.string.settings_general_manage_api_keys_summary_required
+                        ImageBoardRequirement.RECOMMENDED -> R.string.settings_general_manage_api_keys_summary_recommended
+                        ImageBoardRequirement.NOT_NEEDED -> R.string.settings_general_manage_api_keys_summary_not_required
+                    }
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Manage API keys",
-                        summary = if (authType == ImageBoardRequirement.NOT_NEEDED) {
-                            "${currentSettings.imageSource.label} does not require an API key, " +
-                            "but you can manage others here."
-                        } else {"${currentSettings.imageSource.label} requires an API key${if (authType == ImageBoardRequirement.RECOMMENDED) " for the best experience." else "."} " +
-                            "Set in API Key settings."
-                        },
+                        title = stringResource(R.string.settings_general_manage_api_keys_title),
+                        summary = stringResource(summary, currentSettings.imageSource.label),
                         trailingIcon = { ChevronRight() }
                     ) {
                         navController.navigate(ApiKeysSettings)
@@ -109,10 +114,8 @@ fun GeneralSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.saveSearchHistory,
-                        title = "Save search history",
-                        summary = "Save your 10 most recent searches. When this is disabled, " +
-                                  "your search history will be cleared and Breadboard will not " +
-                                  "save future searches."
+                        title = stringResource(R.string.settings_general_save_search_history_title),
+                        summary = stringResource(R.string.settings_general_save_search_history_summary)
                     ) {
                         scope.launch {
                             if (!it) preferencesRepository.clearSearchHistory()
@@ -126,15 +129,9 @@ fun GeneralSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.useFixedLinks,
-                        title = "Share embeddable links",
-                        summary = "When sharing an image, use a link that embeds better on external platforms when possible.",
-                        infoText = "When embeddable links are enabled, sharing an image may " +
-                                   "use an alternative link depending on the source.\n\n" +
-                                   "Bilibili links are transformed into vxbilibili.com\n" +
-                                   "Bluesky links are transformed into fxbsky.app\n" +
-                                   "Pixiv links are transformed into phixiv.net\n" +
-                                   "Twitter links are transformed into fxtwitter.com\n" +
-                                   "Weibo links are transformed into fxweibo.com."
+                        title = stringResource(R.string.settings_general_share_embeddable_links_title),
+                        summary = stringResource(R.string.settings_general_share_embeddable_links_summary),
+                        infoText = stringResource(R.string.settings_general_share_embeddable_links_info)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
