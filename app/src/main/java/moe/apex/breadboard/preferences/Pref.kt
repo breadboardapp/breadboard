@@ -184,7 +184,6 @@ enum class ToolbarAction(override val label: String, override val enabledIcon: I
     SHARE("Share", Icons.Rounded.Share),
     TOGGLE_HD("Toggle HD", Icons.Rounded.Hd),
     DOWNLOAD("Download", Icons.Rounded.Download),
-    Copy("Copy", Icons.Rounded.ContentCopy),
     FAVOURITE("Favourite", Icons.Rounded.Favorite),
     INFO("About", Icons.Rounded.Info)
 }
