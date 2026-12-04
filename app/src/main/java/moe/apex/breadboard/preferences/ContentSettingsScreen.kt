@@ -62,6 +62,8 @@ fun ContentSettingsScreen(navController: NavHostController) {
             )
         }
     ) {
+        val filteringTitle = stringResource(R.string.settings_content_filtering_title)
+        val advancedTitle = stringResource(R.string.settings_content_advanced_title)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -73,8 +75,8 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Manage recommendations",
-                        summary = "Fine-tune your recommendations by customising which tags can be used to recommend new content.",
+                        title = stringResource(R.string.settings_content_manage_recommendations_title),
+                        summary = stringResource(R.string.settings_content_manage_recommendations_summary),
                         trailingIcon = { ChevronRight() }
                     ) {
                         navController.navigate(RecommendationsSettings)
@@ -82,13 +84,9 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 }
                 item {
                     EnumPref(
-                        title = "Automatically play videos",
+                        title = stringResource(R.string.settings_content_autoplay_title),
                         summary = currentSettings.autoplayVideos.label,
-                        infoText = "Control whether videos will automatically play when " +
-                                "opening them.\n\n" +
-                                "When this is enabled, videos will start muted until you " +
-                                "manually unmute by tapping the icon or your device's " +
-                                "volume up button.",
+                        infoText = stringResource(R.string.settings_content_autoplay_info),
                         enumItems = AutoplayVideosMode.entries,
                         selectedItem = currentSettings.autoplayVideos,
                         onSelection = {
@@ -103,12 +101,12 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 }
             }
 
-            LazyExpressiveGroup("Filtering") {
+            LazyExpressiveGroup(filteringTitle) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Manage blocked tags",
-                        summary = "Add or remove tags to block from search results and recommendations.",
+                        title = stringResource(R.string.settings_content_manage_blocked_tags_title),
+                        summary = stringResource(R.string.settings_content_manage_blocked_tags_summary),
                         trailingIcon = { ChevronRight() }
                     ) {
                         navController.navigate(BlockedTagsSettings)
@@ -117,9 +115,8 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.excludeAi,
-                        title = "Hide AI-generated images",
-                        summary = "Attempt to hide AI-generated images by automatically adding " +
-                                "AI-related tags to your block list."
+                        title = stringResource(R.string.settings_content_hide_ai_generated_images_title),
+                        summary = stringResource(R.string.settings_content_hide_ai_generated_images_summary)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -136,9 +133,8 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.saucenaoAllowNsfw,
-                        title = "Show all matches",
-                        summary = "Show all results when searching SauceNAO, " +
-                                "including ones that may contain explicit content."
+                        title = stringResource(R.string.settings_content_show_all_title),
+                        summary = stringResource(R.string.settings_content_show_all_summary)
                     ) {
                         if (!AgeVerification.hasVerifiedAge(currentSettings)) {
                             showAgeVerificationDialog = true
@@ -154,21 +150,13 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 }
             }
 
-            LazyExpressiveGroup("Advanced") {
+            LazyExpressiveGroup(advancedTitle) {
                 item {
                     SwitchPref(
                         checked = currentSettings.filterRatingsLocally,
-                        title = "Filter ratings locally",
-                        summary = "Rather than appending the selected ratings to the search query, " +
-                                "filter the results by rating after searching.",
-                        infoText = "Danbooru limits searches to 2 tags " +
-                                "(which includes ratings) without an API key.\n\n" +
-                                "Enabling this option will allow you to filter by rating " +
-                                "on all sources without an API key, and also let you filter " +
-                                "ratings mid-search, but may cause less results to be shown " +
-                                "at once, resulting in slightly higher data usage.\n\n" +
-                                "Yande.re always requires this option.\n\n" +
-                                "If you're unsure, keep this option enabled."
+                        title = stringResource(R.string.settings_content_filter_locally_title),
+                        summary = stringResource(R.string.settings_content_filter_locally_summary),
+                        infoText = stringResource(R.string.settings_content_filter_locally_info)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -181,14 +169,9 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.profilesForAllTags,
-                        title = "View profile for general tags",
-                        summary = "Replace the search option in the menu for general tags with " +
-                                "an option to view its profile.",
-                        infoText = "Not all artists are categorised by the image boards, " +
-                                "meaning the profile option would normally be unavailable for " +
-                                "their tag.\n\n" +
-                                "This option forces the profile option to appear for every " +
-                                "tag without a dedicated category."
+                        title = stringResource(R.string.settings_content_view_profile_for_general_tags_title),
+                        summary = stringResource(R.string.settings_content_view_profile_for_general_tags_summary),
+                        infoText = stringResource(R.string.settings_content_view_profile_for_general_tags_info)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(

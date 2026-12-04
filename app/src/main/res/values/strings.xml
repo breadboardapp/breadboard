@@ -51,6 +51,24 @@
     <!-- Content -->
     <string name="settings_content_title">Content</string>
     <string name="settings_content_summary">Blocked tags, recommendations, AI filtering, and video settings.</string>
+    <string name="settings_content_manage_recommendations_title">Manage recommendations</string>
+    <string name="settings_content_manage_recommendations_summary">Fine-tune your recommendations by customising which tags can be used to recommend new content.</string>
+    <string name="settings_content_autoplay_title">Automatically play videos</string>
+    <string name="settings_content_autoplay_info">Control whether videos will automatically play when opening them.\n\nWhen this is enabled, videos will start muted until you manually unmute by tapping the icon or your device's volume up button.</string>
+    <string name="settings_content_filtering_title">Filtering</string>
+    <string name="settings_content_manage_blocked_tags_title">Manage blocked tags</string>
+    <string name="settings_content_manage_blocked_tags_summary">Add or remove tags to block from search results and recommendations.</string>
+    <string name="settings_content_hide_ai_generated_images_title">Hide AI-generated images</string>
+    <string name="settings_content_hide_ai_generated_images_summary">Attempt to hide AI-generated images by automatically adding AI-related tags to your block list.</string>
+    <string name="settings_content_show_all_title">Show all matches</string>
+    <string name="settings_content_show_all_summary">Show all results when searching SauceNAO, including ones that may contain explicit content.</string>
+    <string name="settings_content_advanced_title">Advanced</string>
+    <string name="settings_content_filter_locally_title">Filter ratings locally</string>
+    <string name="settings_content_filter_locally_summary">Rather than appending the selected ratings to the search query, filter the results by rating after searching.</string>
+    <string name="settings_content_filter_locally_info">Danbooru limits searches to 2 tags (which includes ratings) without an API key.\n\n Enabling this option will allow you to filter by rating on all sources without an API key, and also let you filter ratings mid-search, but may cause less results to be shown at once, resulting in slightly higher data usage.\n\nYande.re always requires this option.\n\nIf you're unsure, keep this option enabled.</string>
+    <string name="settings_content_view_profile_for_general_tags_title">View profile for general tags</string>
+    <string name="settings_content_view_profile_for_general_tags_summary">Replace the search option in the menu for general tags with an option to view its profile.</string>
+    <string name="settings_content_view_profile_for_general_tags_info">Not all artists are categorised by the image boards, meaning the profile option would normally be unavailable for their tag.\n\nThis option forces the profile option to appear for every tag without a dedicated category.</string>
 
     <!-- Appearance and behaviour -->
     <string name="settings_appearance_title">Appearance and behaviour</string>
