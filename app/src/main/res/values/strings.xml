@@ -81,4 +81,14 @@
     <!-- About -->
     <string name="settings_about_title">About</string>
     <string name="settings_about_summary">Breadboard info and licences.</string>
+    <string name="settings_about_app_icon_title">App icon</string>
+    <string name="settings_about_whats_new_title">What\'s new</string>
+    <string name="settings_about_maintainer_title">Maintainer</string>
+    <string name="settings_about_original_concept_title">Original concept</string>
+    <string name="settings_about_github_summary">Report bugs, request features, or contribute!</string>
+    <string name="settings_about_avatar_title">Avatar</string>
+
+    <!-- Libraries -->
+    <string name="settings_libraries_title">Third-party notices</string>
+    <string name="settings_libraries_summary">Libraries used in Breadboard</string>
 </resources>
