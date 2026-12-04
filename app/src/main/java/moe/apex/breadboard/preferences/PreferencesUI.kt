@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -117,7 +118,8 @@ fun InfoButton(
         ) {
             ExpressiveContainer(
                 modifier = Modifier.padding(bottom = navBarHeight + MEDIUM_SPACER.dp),
-                position = ListItemPosition.SINGLE_ELEMENT) {
+                position = ListItemPosition.SINGLE_ELEMENT
+            ) {
                 Summary(Modifier.padding(SMALL_LARGE_SPACER.dp), text)
             }
         }
@@ -190,7 +192,7 @@ fun SwitchPref(
 
 
 @Composable
-fun <T: PrefEnum<*>> EnumPref(
+fun <T : PrefEnum<*>> EnumPref(
     title: String,
     summary: String?,
     infoText: String? = null,
@@ -223,11 +225,14 @@ fun <T: PrefEnum<*>> EnumPref(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
-                                modifier = Modifier.padding(start = MEDIUM_SPACER.dp, end = SMALL_LARGE_SPACER.dp),
+                                modifier = Modifier.padding(
+                                    start = MEDIUM_SPACER.dp,
+                                    end = SMALL_LARGE_SPACER.dp
+                                ),
                                 selected = selectedItem == setting,
                                 onClick = null
                             )
-                            Text(text = setting.label)
+                            Text(text = stringResource(setting.label))
                         }
                     }
                 }
@@ -397,7 +402,7 @@ private fun ImportExportDialog(
                 Text("Cancel")
             }
         },
-        title = { Text("Select categories to ${if (type == ImportExport.IMPORT) "import" else "export"}" ) },
+        title = { Text("Select categories to ${if (type == ImportExport.IMPORT) "import" else "export"}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 for (category in PrefCategory.entries.filter { it != PrefCategory.BUILD }) {
@@ -421,16 +426,18 @@ private fun ImportExportDialog(
                        We'll still pass in the unmodified `merge` value even if `allowedToMerge` is
                        false. But that doesn't matter because it'll just get ignored if there are
                        no mergeable prefs enabled for import. */
-                    val allowedToMerge by remember { derivedStateOf {
-                        PrefCategory.SETTING in enabledCategories ||
-                                PrefCategory.FAVOURITE_IMAGES in enabledCategories
-                    } }
+                    val allowedToMerge by remember {
+                        derivedStateOf {
+                            PrefCategory.SETTING in enabledCategories ||
+                                    PrefCategory.FAVOURITE_IMAGES in enabledCategories
+                        }
+                    }
                     BasicExpressiveContainer(position = ListItemPosition.SINGLE_ELEMENT) {
                         SwitchPref(
                             checked = merge && allowedToMerge,
                             title = "Merge data",
                             summary = "Merge incoming favourites and tags with current data " +
-                                      "rather than overwriting.",
+                                    "rather than overwriting.",
                             enabled = allowedToMerge,
                             onToggle = onMergeToggle
                         )
@@ -484,10 +491,18 @@ fun PreferenceTextBox(
         modifier = modifier,
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, style = LocalTextStyle.current.copy(fontSize = (LocalTextStyle.current.fontSize.value - 3).sp)) },
+        label = {
+            Text(
+                label,
+                style = LocalTextStyle.current.copy(fontSize = (LocalTextStyle.current.fontSize.value - 3).sp)
+            )
+        },
         singleLine = true,
         isError = isError,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, autoCorrectEnabled = autoCorrectEnabled),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType,
+            autoCorrectEnabled = autoCorrectEnabled
+        ),
         visualTransformation = if (obscured) {
             VisualTransformation { input ->
                 TransformedText(
@@ -502,7 +517,7 @@ fun PreferenceTextBox(
 
 
 @Composable
-fun <T: PrefEnum<*>> ReorderablePref(
+fun <T : PrefEnum<*>> ReorderablePref(
     title: String,
     dialogTitle: String? = null,
     summary: String?,
@@ -534,7 +549,7 @@ fun <T: PrefEnum<*>> ReorderablePref(
                     state = listState,
                     modifier = Modifier.clip(largerShape)
                 ) {
-                    items(list, { it.label}) {
+                    items(list, { it.label }) {
                         ReorderableItem(reorderableLazyListState, key = it.label) { isDragging ->
                             val color by animateColorAsState(
                                 targetValue = if (list.indexOf(it) == 0) {
@@ -561,7 +576,7 @@ fun <T: PrefEnum<*>> ReorderablePref(
                                         )
                                     }
                                     Text(
-                                        text = it.label,
+                                        text = stringResource(it.label),
                                         modifier = Modifier.weight(1f, true)
                                     )
                                     IconButton(
@@ -578,7 +593,7 @@ fun <T: PrefEnum<*>> ReorderablePref(
                                                         HapticFeedbackType.GestureEnd
                                                     )
                                                 },
-                                        ),
+                                            ),
                                         onClick = { },
                                     ) {
                                         Icon(

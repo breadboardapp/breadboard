@@ -18,6 +18,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -25,12 +26,12 @@ import kotlinx.coroutines.launch
 import moe.apex.breadboard.detailview.FlexibleImageGrid
 import moe.apex.breadboard.detailview.FlexibleImageGridDefaults
 import moe.apex.breadboard.image.ImageRating
+import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
 import moe.apex.breadboard.preferences.Experiment
 import moe.apex.breadboard.preferences.ImageSource
 import moe.apex.breadboard.preferences.LocalPreferences
 import moe.apex.breadboard.preferences.PreferenceKeys
 import moe.apex.breadboard.prefs
-import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
 import moe.apex.breadboard.util.HorizontallyScrollingChipsWithLabels
 import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
@@ -38,8 +39,8 @@ import moe.apex.breadboard.util.ScrollToTopArrow
 import moe.apex.breadboard.util.TINY_SPACER
 import moe.apex.breadboard.util.bottomAppBarAndNavBarHeight
 import moe.apex.breadboard.util.filterChipSolidColor
-import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.util.onScroll
+import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.viewmodel.FavouritesViewModel
 
 
@@ -63,9 +64,9 @@ fun FavouritesPage(
 
     val images = prefs.favouriteImages.reversed().filter {
         it.imageSource in prefs.favouritesFilter
-        &&
-        if (it.metadata?.rating == null) ImageRating.UNKNOWN in prefs.favouritesRatingsFilter
-        else it.metadata.rating in prefs.favouritesRatingsFilter
+                &&
+                if (it.metadata?.rating == null) ImageRating.UNKNOWN in prefs.favouritesRatingsFilter
+                else it.metadata.rating in prefs.favouritesRatingsFilter
     }
 
     val state = if (prefs.useStaggeredGrid) {
@@ -75,56 +76,60 @@ fun FavouritesPage(
     }
 
     val chips = mutableListOf<List<@Composable () -> Unit>>()
-    chips.add(ImageSource.entries.map { {
-        FilterChip(
-            selected = it in prefs.favouritesFilter,
-            label = { Text(it.label) },
-            colors = filterChipSolidColor,
-            border = null,
-            onClick = {
-                scope.launch {
-                    if (it in prefs.favouritesFilter) {
-                        preferencesRepository.removeFromSet(
-                            key = PreferenceKeys.FAVOURITES_FILTER,
-                            item = it,
-                            default = prefs.favouritesFilter
-                        )
-                    } else {
-                        preferencesRepository.addToSet(
-                            key = PreferenceKeys.FAVOURITES_FILTER,
-                            item = it,
-                            default = prefs.favouritesFilter
-                        )
+    chips.add(ImageSource.entries.map {
+        {
+            FilterChip(
+                selected = it in prefs.favouritesFilter,
+                label = { Text(stringResource(it.label)) },
+                colors = filterChipSolidColor,
+                border = null,
+                onClick = {
+                    scope.launch {
+                        if (it in prefs.favouritesFilter) {
+                            preferencesRepository.removeFromSet(
+                                key = PreferenceKeys.FAVOURITES_FILTER,
+                                item = it,
+                                default = prefs.favouritesFilter
+                            )
+                        } else {
+                            preferencesRepository.addToSet(
+                                key = PreferenceKeys.FAVOURITES_FILTER,
+                                item = it,
+                                default = prefs.favouritesFilter
+                            )
+                        }
                     }
                 }
-            }
-        )
-    } })
-    chips.add(ImageRating.entries.map { {
-        FilterChip(
-            selected = it in prefs.favouritesRatingsFilter,
-            label = { Text(it.label) },
-            colors = filterChipSolidColor,
-            border = null,
-            onClick = {
-                scope.launch {
-                    if (it in prefs.favouritesRatingsFilter) {
-                        preferencesRepository.removeFromSet(
-                            key = PreferenceKeys.FAVOURITES_RATING_FILTER,
-                            item = it,
-                            default = prefs.favouritesRatingsFilter
-                        )
-                    } else {
-                        preferencesRepository.addToSet(
-                            key = PreferenceKeys.FAVOURITES_RATING_FILTER,
-                            item = it,
-                            default = prefs.favouritesRatingsFilter
-                        )
+            )
+        }
+    })
+    chips.add(ImageRating.entries.map {
+        {
+            FilterChip(
+                selected = it in prefs.favouritesRatingsFilter,
+                label = { Text(stringResource(it.label)) },
+                colors = filterChipSolidColor,
+                border = null,
+                onClick = {
+                    scope.launch {
+                        if (it in prefs.favouritesRatingsFilter) {
+                            preferencesRepository.removeFromSet(
+                                key = PreferenceKeys.FAVOURITES_RATING_FILTER,
+                                item = it,
+                                default = prefs.favouritesRatingsFilter
+                            )
+                        } else {
+                            preferencesRepository.addToSet(
+                                key = PreferenceKeys.FAVOURITES_RATING_FILTER,
+                                item = it,
+                                default = prefs.favouritesRatingsFilter
+                            )
+                        }
                     }
                 }
-            }
-        )
-    } })
+            )
+        }
+    })
 
     MainScreenScaffold(
         title = "Favourite posts",
@@ -168,7 +173,12 @@ fun FavouritesPage(
                     }
                 )
             },
-            contentPadding = PaddingValues(top = SMALL_LARGE_SPACER.dp, start = SMALL_LARGE_SPACER.dp, end = SMALL_LARGE_SPACER.dp, bottom = bottomAppBarAndNavBarHeight),
+            contentPadding = PaddingValues(
+                top = SMALL_LARGE_SPACER.dp,
+                start = SMALL_LARGE_SPACER.dp,
+                end = SMALL_LARGE_SPACER.dp,
+                bottom = bottomAppBarAndNavBarHeight
+            ),
             headerItems = {
                 item {
                     HorizontallyScrollingChipsWithLabels(

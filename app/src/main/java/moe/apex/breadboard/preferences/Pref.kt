@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
@@ -33,7 +34,9 @@ import kotlinx.serialization.cbor.Cbor
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import moe.apex.breadboard.BuildConfig
+import moe.apex.breadboard.R
 import moe.apex.breadboard.history.SearchHistoryEntry
+import moe.apex.breadboard.image.AI_TAG_NAMES
 import moe.apex.breadboard.image.Danbooru
 import moe.apex.breadboard.image.Gelbooru
 import moe.apex.breadboard.image.Image
@@ -43,7 +46,6 @@ import moe.apex.breadboard.image.ImageRating
 import moe.apex.breadboard.image.Rule34
 import moe.apex.breadboard.image.Safebooru
 import moe.apex.breadboard.image.Yandere
-import moe.apex.breadboard.image.AI_TAG_NAMES
 import moe.apex.breadboard.tag.TagCategory
 import moe.apex.breadboard.ui.theme.doesSystemSupportDarkTheme
 import moe.apex.breadboard.util.AgeVerification
@@ -63,7 +65,8 @@ val LocalPreferences = compositionLocalOf {
 
 
 interface PrefEnum<T : Enum<T>> {
-    val label: String
+    @get:StringRes
+    val label: Int
     val enabledIcon: ImageVector?
         get() = null
 }
@@ -135,7 +138,8 @@ object PreferenceKeys {
     val UNFOLLOWED_TAGS = stringSetPreferencesKey(PrefNames.UNFOLLOWED_TAGS)
     val RECOMMENDATIONS_TAG_COUNT = intPreferencesKey(PrefNames.RECOMMENDATIONS_TAG_COUNT)
     val RECOMMENDATIONS_POOL_SIZE = intPreferencesKey(PrefNames.RECOMMENDATIONS_POOL_SIZE)
-    val INTERNAL_IGNORE_LIST_TIMESTAMP = longPreferencesKey(PrefNames.INTERNAL_IGNORE_LIST_TIMESTAMP)
+    val INTERNAL_IGNORE_LIST_TIMESTAMP =
+        longPreferencesKey(PrefNames.INTERNAL_IGNORE_LIST_TIMESTAMP)
     val INTERNAL_IGNORE_LIST = stringSetPreferencesKey(PrefNames.INTERNAL_IGNORE_LIST)
     val AUTOPLAY_VIDEOS = stringPreferencesKey(PrefNames.AUTOPLAY_VIDEOS)
     val UNIFIED_INFO_SHEET = booleanPreferencesKey(PrefNames.UNIFIED_INFO_SHEET)
@@ -164,10 +168,12 @@ data class PrefMeta(
 )
 
 
-enum class DataSaver(override val label: String) : PrefEnum<DataSaver> {
-    ON("Always"),
-    OFF("Never"),
-    AUTO("When using mobile data")
+enum class DataSaver(
+    @StringRes override val label: Int
+) : PrefEnum<DataSaver> {
+    ON(R.string.settings_data_and_storage_data_saver_on),
+    OFF(R.string.settings_data_and_storage_data_saver_off),
+    AUTO(R.string.settings_data_and_storage_data_saver_auto)
 }
 
 
@@ -175,43 +181,66 @@ enum class DataSaver(override val label: String) : PrefEnum<DataSaver> {
    Previously:  DOWNLOAD, TOGGLE_HD, SHARE, FAVOURITE, INFO
    After 3.3.3: SHARE, TOGGLE_HD, DOWNLOAD, FAVOURITE, INFO
    The first action is displayed in a dedicated FAB in the UI. */
-enum class ToolbarAction(override val label: String, override val enabledIcon: ImageVector) : PrefEnum<ToolbarAction> {
-    SHARE("Share", Icons.Rounded.Share),
-    TOGGLE_HD("Toggle HD", Icons.Rounded.Hd),
-    DOWNLOAD("Download", Icons.Rounded.Download),
-    FAVOURITE("Favourite", Icons.Rounded.Favorite),
-    INFO("About", Icons.Rounded.Info)
+enum class ToolbarAction(
+    @StringRes override val label: Int,
+    override val enabledIcon: ImageVector
+) : PrefEnum<ToolbarAction> {
+    SHARE(R.string.action_share, Icons.Rounded.Share),
+    TOGGLE_HD(R.string.action_toggle_hd, Icons.Rounded.Hd),
+    DOWNLOAD(R.string.action_download, Icons.Rounded.Download),
+    FAVOURITE(R.string.action_favourite, Icons.Rounded.Favorite),
+    INFO(R.string.action_about, Icons.Rounded.Info)
 }
 
 
-enum class StartDestination(override val label: String) : PrefEnum<StartDestination> {
-    HOME("Browse"),
-    SEARCH("Search"),
-    FAVOURITES("Favourites")
+enum class StartDestination(
+    @StringRes override val label: Int
+) : PrefEnum<StartDestination> {
+    HOME(R.string.browse_title),
+    SEARCH(R.string.search_title),
+    FAVOURITES(R.string.favourites_title)
 }
 
 
-enum class FlagSecureMode(override val label: String) : PrefEnum<FlagSecureMode> {
-    ON("Always"),
-    OFF("Never"),
-    AUTO("When in Incognito mode")
+enum class FlagSecureMode(
+    @StringRes override val label: Int
+) : PrefEnum<FlagSecureMode> {
+    ON(R.string.settings_appearance_hide_app_content_on),
+    OFF(R.string.settings_appearance_hide_app_content_off),
+    AUTO(R.string.settings_appearance_hide_app_content_auto)
 }
 
-enum class AutoplayVideosMode(override val label: String) : PrefEnum<AutoplayVideosMode> {
-    ON("Always"),
-    OFF("Never"),
-    AUTO("When data saver is inactive")
+enum class AutoplayVideosMode(
+    @StringRes override val label: Int
+) : PrefEnum<AutoplayVideosMode> {
+    ON(R.string.settings_content_autoplay_on),
+    OFF(R.string.settings_content_autoplay_off),
+    AUTO(R.string.settings_content_autoplay_auto)
 }
 
-enum class BrowseTab(override val label: String) : PrefEnum<BrowseTab> {
-    FOR_YOU("For You"),
-    FOLLOWING("Following")
+enum class BrowseTab(
+    @StringRes override val label: Int
+) : PrefEnum<BrowseTab> {
+    FOR_YOU(R.string.browse_for_you_title),
+    FOLLOWING(R.string.browse_following_title)
 }
 
-enum class Experiment(override val label: String, val description: String? = null) : PrefEnum<Experiment> {
-    ALWAYS_ANIMATE_SCROLL("Always animate scroll-to-top", "Enable smooth scrolling on all pages when using the scroll-to-top button."),
-    IMMERSIVE_UI_EFFECTS("Immersive UI effects", "Enables immersive UI effects such as blur and translucency. Not all devices support this feature. Disable if you experience poor performance."),
-    COPY_TO_CLIPBOARD("Copy images to clipboard", "Adds the ability to long-press the download button to copy images to the clipboard instead of saving them."),;
+enum class Experiment(
+    @StringRes override val label: Int,
+    @StringRes val description: Int? = null
+) : PrefEnum<Experiment> {
+    ALWAYS_ANIMATE_SCROLL(
+        R.string.settings_experimental_features_always_animate_scroll_title,
+        R.string.settings_experimental_features_always_animate_scroll_summary
+    ),
+    IMMERSIVE_UI_EFFECTS(
+        R.string.settings_experimental_features_immersive_ui_title,
+        R.string.settings_experimental_features_immersive_ui_summary
+    ),
+    COPY_TO_CLIPBOARD(
+        R.string.settings_experimental_features_copy_to_clipboard_title,
+        R.string.settings_experimental_features_copy_to_clipboard_summary
+    ), ;
 
 
     @Composable
@@ -337,7 +366,10 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             // I am sorry
             PreferenceKeys.DATA_SAVER to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.STORAGE_LOCATION to PrefMeta(PrefCategory.SETTING, exportable = false),
-            PreferenceKeys.FAVOURITE_IMAGES to PrefMeta(PrefCategory.FAVOURITE_IMAGES, mergeable = true),
+            PreferenceKeys.FAVOURITE_IMAGES to PrefMeta(
+                PrefCategory.FAVOURITE_IMAGES,
+                mergeable = true
+            ),
             PreferenceKeys.EXCLUDE_AI to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.IMAGE_SOURCE to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.FAVOURITES_FILTER to PrefMeta(PrefCategory.SETTING),
@@ -350,7 +382,10 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             PreferenceKeys.SEARCH_HISTORY to PrefMeta(PrefCategory.SEARCH_HISTORY),
             PreferenceKeys.USE_FIXED_LINKS to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.IMAGE_BOARD_AUTHS to PrefMeta(PrefCategory.SETTING, exportable = false),
-            PreferenceKeys.MANUALLY_BLOCKED_TAGS to PrefMeta(PrefCategory.SETTING, mergeable = true),
+            PreferenceKeys.MANUALLY_BLOCKED_TAGS to PrefMeta(
+                PrefCategory.SETTING,
+                mergeable = true
+            ),
             PreferenceKeys.IMAGE_VIEWER_ACTION_ORDER to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.DEFAULT_START_DESTINATION to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.RECOMMEND_ALL_RATINGS to PrefMeta(PrefCategory.SETTING),
@@ -360,8 +395,14 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             PreferenceKeys.UNFOLLOWED_TAGS to PrefMeta(PrefCategory.SETTING, mergeable = true),
             PreferenceKeys.RECOMMENDATIONS_TAG_COUNT to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.RECOMMENDATIONS_POOL_SIZE to PrefMeta(PrefCategory.SETTING),
-            PreferenceKeys.INTERNAL_IGNORE_LIST_TIMESTAMP to PrefMeta(PrefCategory.SETTING, exportable = false),
-            PreferenceKeys.INTERNAL_IGNORE_LIST to PrefMeta(PrefCategory.SETTING, exportable = false),
+            PreferenceKeys.INTERNAL_IGNORE_LIST_TIMESTAMP to PrefMeta(
+                PrefCategory.SETTING,
+                exportable = false
+            ),
+            PreferenceKeys.INTERNAL_IGNORE_LIST to PrefMeta(
+                PrefCategory.SETTING,
+                exportable = false
+            ),
             PreferenceKeys.UNIFIED_INFO_SHEET to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.DARK_THEME to PrefMeta(PrefCategory.SETTING),
             PreferenceKeys.FOLLOWED_TAGS to PrefMeta(PrefCategory.SETTING, mergeable = true),
@@ -447,7 +488,8 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             val images = mutableListOf<Image>()
 
             for (image in getPreferences.first().favouriteImages) {
-                val existing = images.find { it.fileName == image.fileName && it.imageSource == image.imageSource }
+                val existing =
+                    images.find { it.fileName == image.fileName && it.imageSource == image.imageSource }
                 if (existing != null) {
                     /* As favouriteImages stores favourites in the order they were added, we can
                        safely remove the older duplicate as it will have the out-of-date metadata. */
@@ -458,9 +500,12 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
                     image.copy(
                         metadata = image.metadata?.copy(
                             uncategorisedTags = null,
-                            groupedTags = if (!image.metadata.uncategorisedTags.isNullOrEmpty()) listOf(TagCategory.GENERAL.group(image.metadata.tags))
-                                          else emptyList(),
-                            pixivArtworkId = image.metadata.pixivId ?: PixivArtwork.fromUrl(image.metadata.source)?.id
+                            groupedTags = if (!image.metadata.uncategorisedTags.isNullOrEmpty()) listOf(
+                                TagCategory.GENERAL.group(image.metadata.tags)
+                            )
+                            else emptyList(),
+                            pixivArtworkId = image.metadata.pixivId
+                                ?: PixivArtwork.fromUrl(image.metadata.source)?.id
                         )
                     )
                 )
@@ -473,7 +518,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
            enabled by default.
            However, we don't want to change it for anyone who had access to the setting previously
            and never toggled it. */
-        if (lastUsedVersionCode in 240 .. 250) {
+        if (lastUsedVersionCode in 240..250) {
             val data = dataStore.data.first()
             val filterRatingsLocally = data[PreferenceKeys.FILTER_RATINGS_LOCALLY]
             if (filterRatingsLocally == null)
@@ -515,7 +560,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         /* Version 3.0.5 added support for specifying a key for R34 as unauthenticated requests
            started being blocked. Since then, Breadboard has been granted an unlimited R34 API key.
            As a result, we no longer need to store personal API keys from the user for R34. */
-        if (lastUsedVersionCode in 305 .. 306) {
+        if (lastUsedVersionCode in 305..306) {
             val data = dataStore.data.first()
             val auths = data[PreferenceKeys.IMAGE_BOARD_AUTHS]
             if (auths != null) {
@@ -705,26 +750,42 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     }
 
 
-    suspend fun addToSet(key: Preferences.Key<Set<String>>, item: String, default: Set<String> = emptySet()) {
+    suspend fun addToSet(
+        key: Preferences.Key<Set<String>>,
+        item: String,
+        default: Set<String> = emptySet()
+    ) {
         val set = (dataStore.data.first()[key] ?: default).toMutableSet()
         set.add(item)
         updateSet(key, set)
     }
 
 
-    suspend fun removeFromSet(key: Preferences.Key<Set<String>>, item: String, default: Set<String> = emptySet()) {
+    suspend fun removeFromSet(
+        key: Preferences.Key<Set<String>>,
+        item: String,
+        default: Set<String> = emptySet()
+    ) {
         val set = (dataStore.data.first()[key] ?: default).toMutableSet()
         set.remove(item)
         updateSet(key, set)
     }
 
 
-    suspend fun addToSet(key: Preferences.Key<Set<String>>, item: PrefEnum<*>, default: Set<PrefEnum<*>> = emptySet()) {
+    suspend fun addToSet(
+        key: Preferences.Key<Set<String>>,
+        item: PrefEnum<*>,
+        default: Set<PrefEnum<*>> = emptySet()
+    ) {
         addToSet(key, (item as Enum<*>).name, default.map { (it as Enum<*>).name }.toSet())
     }
 
 
-    suspend fun removeFromSet(key: Preferences.Key<Set<String>>, item: PrefEnum<*>, default: Set<PrefEnum<*>> = emptySet()) {
+    suspend fun removeFromSet(
+        key: Preferences.Key<Set<String>>,
+        item: PrefEnum<*>,
+        default: Set<PrefEnum<*>> = emptySet()
+    ) {
         removeFromSet(key, (item as Enum<*>).name, default.map { (it as Enum<*>).name }.toSet())
     }
 
@@ -770,7 +831,10 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     }
 
 
-    private fun findDuplicate(incoming: SearchHistoryEntry, history: List<SearchHistoryEntry>): SearchHistoryEntry? {
+    private fun findDuplicate(
+        incoming: SearchHistoryEntry,
+        history: List<SearchHistoryEntry>
+    ): SearchHistoryEntry? {
         /* Since not all ratings are available for all sources, we should only check the
            ones that are available when determining whether a search history entry is a duplicate.
 
@@ -784,7 +848,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             if (incoming.source != existing.source) continue
             if (incomingRatings != validRatings.filter { it in existing.ratings }) continue
 
-            if (incomingTagLabels == existing.tags.mapTo(mutableSetOf()) { it.formattedLabel } )
+            if (incomingTagLabels == existing.tags.mapTo(mutableSetOf()) { it.formattedLabel })
                 return existing
         }
         return null
@@ -841,37 +905,56 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
         return serializedString
             .split(",")
-            .map { enumValues<T>().first { item -> item.name == it} }
+            .map { enumValues<T>().first { item -> item.name == it } }
     }
 
 
     @OptIn(ExperimentalSerializationApi::class)
     private fun mapUserPreferences(preferences: Preferences): Prefs {
-        val dataSaver = preferences[PreferenceKeys.DATA_SAVER]?.let { DataSaver.valueOf(it) } ?: Prefs.DEFAULT.dataSaver
-        val storageLocation = preferences[PreferenceKeys.STORAGE_LOCATION]?.toUri() ?: Prefs.DEFAULT.storageLocation
+        val dataSaver = preferences[PreferenceKeys.DATA_SAVER]?.let { DataSaver.valueOf(it) }
+            ?: Prefs.DEFAULT.dataSaver
+        val storageLocation =
+            preferences[PreferenceKeys.STORAGE_LOCATION]?.toUri() ?: Prefs.DEFAULT.storageLocation
 
         val favouriteImagesRaw = preferences[PreferenceKeys.FAVOURITE_IMAGES]
-        val favouriteImages: List<Image> = favouriteImagesRaw?.let { Cbor.decodeFromByteArray(it) } ?: Prefs.DEFAULT.favouriteImages
+        val favouriteImages: List<Image> = favouriteImagesRaw?.let { Cbor.decodeFromByteArray(it) }
+            ?: Prefs.DEFAULT.favouriteImages
 
         val excludeAi = preferences[PreferenceKeys.EXCLUDE_AI] ?: Prefs.DEFAULT.excludeAi
-        val imageSource = preferences[PreferenceKeys.IMAGE_SOURCE]?.let { ImageSource.valueOf(it) } ?: Prefs.DEFAULT.imageSource
-        val favouritesFilter = (preferences[PreferenceKeys.FAVOURITES_FILTER]?.map { ImageSource.valueOf(it) }?.toSet() ?: Prefs.DEFAULT.favouritesFilter)
-        val lastUsedVersionCode = preferences[PreferenceKeys.LAST_USED_VERSION_CODE] ?: Prefs.DEFAULT.lastUsedVersionCode
-        val ratingsFilter = (preferences[PreferenceKeys.RATINGS_FILTER]?.map { ImageRating.valueOf(it) }?.toSet() ?: Prefs.DEFAULT.ratingsFilter)
-        val favouritesRatingsFilter = (preferences[PreferenceKeys.FAVOURITES_RATING_FILTER]?.map { ImageRating.valueOf(it) }?.toSet() ?: Prefs.DEFAULT.favouritesRatingsFilter)
-        val filterRatingsLocally = (preferences[PreferenceKeys.FILTER_RATINGS_LOCALLY] ?: Prefs.DEFAULT.filterRatingsLocally)
-        val useStaggeredGrid = (preferences[PreferenceKeys.USE_STAGGERED_GRID] ?: Prefs.DEFAULT.useStaggeredGrid)
-        val saveSearchHistory = (preferences[PreferenceKeys.SAVE_SEARCH_HISTORY] ?: Prefs.DEFAULT.saveSearchHistory)
+        val imageSource = preferences[PreferenceKeys.IMAGE_SOURCE]?.let { ImageSource.valueOf(it) }
+            ?: Prefs.DEFAULT.imageSource
+        val favouritesFilter =
+            (preferences[PreferenceKeys.FAVOURITES_FILTER]?.map { ImageSource.valueOf(it) }?.toSet()
+                ?: Prefs.DEFAULT.favouritesFilter)
+        val lastUsedVersionCode =
+            preferences[PreferenceKeys.LAST_USED_VERSION_CODE] ?: Prefs.DEFAULT.lastUsedVersionCode
+        val ratingsFilter =
+            (preferences[PreferenceKeys.RATINGS_FILTER]?.map { ImageRating.valueOf(it) }?.toSet()
+                ?: Prefs.DEFAULT.ratingsFilter)
+        val favouritesRatingsFilter =
+            (preferences[PreferenceKeys.FAVOURITES_RATING_FILTER]?.map { ImageRating.valueOf(it) }
+                ?.toSet() ?: Prefs.DEFAULT.favouritesRatingsFilter)
+        val filterRatingsLocally = (preferences[PreferenceKeys.FILTER_RATINGS_LOCALLY]
+            ?: Prefs.DEFAULT.filterRatingsLocally)
+        val useStaggeredGrid =
+            (preferences[PreferenceKeys.USE_STAGGERED_GRID] ?: Prefs.DEFAULT.useStaggeredGrid)
+        val saveSearchHistory =
+            (preferences[PreferenceKeys.SAVE_SEARCH_HISTORY] ?: Prefs.DEFAULT.saveSearchHistory)
 
         val searchHistoryRaw = preferences[PreferenceKeys.SEARCH_HISTORY]
-        val searchHistory: List<SearchHistoryEntry> = searchHistoryRaw?.let { Cbor.decodeFromByteArray(it) } ?: Prefs.DEFAULT.searchHistory
+        val searchHistory: List<SearchHistoryEntry> =
+            searchHistoryRaw?.let { Cbor.decodeFromByteArray(it) } ?: Prefs.DEFAULT.searchHistory
 
-        val useFixedLinks = (preferences[PreferenceKeys.USE_FIXED_LINKS] ?: Prefs.DEFAULT.useFixedLinks)
+        val useFixedLinks =
+            (preferences[PreferenceKeys.USE_FIXED_LINKS] ?: Prefs.DEFAULT.useFixedLinks)
 
         val imageBoardAuthsRaw = preferences[PreferenceKeys.IMAGE_BOARD_AUTHS]
-        val imageBoardAuths: Map<ImageSource, ImageBoardAuth> = imageBoardAuthsRaw?.let { Cbor.decodeFromByteArray(it) } ?: Prefs.DEFAULT.imageBoardAuths
+        val imageBoardAuths: Map<ImageSource, ImageBoardAuth> =
+            imageBoardAuthsRaw?.let { Cbor.decodeFromByteArray(it) }
+                ?: Prefs.DEFAULT.imageBoardAuths
 
-        val manuallyBlockedTags = preferences[PreferenceKeys.MANUALLY_BLOCKED_TAGS] ?: Prefs.DEFAULT.manuallyBlockedTags
+        val manuallyBlockedTags =
+            preferences[PreferenceKeys.MANUALLY_BLOCKED_TAGS] ?: Prefs.DEFAULT.manuallyBlockedTags
 
         /* If an update adds a new ToolbarAction, add it to the users prefs.
            This seemed better than making a new migration every time there's a new action. */
@@ -889,8 +972,11 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             }
             ?: Prefs.DEFAULT.imageViewerActions
 
-        val defaultStartDestination = preferences[PreferenceKeys.DEFAULT_START_DESTINATION]?.let { StartDestination.valueOf(it) } ?: Prefs.DEFAULT.defaultStartDestination
-        val recommendAllRatings = preferences[PreferenceKeys.RECOMMEND_ALL_RATINGS] ?: Prefs.DEFAULT.recommendAllRatings
+        val defaultStartDestination =
+            preferences[PreferenceKeys.DEFAULT_START_DESTINATION]?.let { StartDestination.valueOf(it) }
+                ?: Prefs.DEFAULT.defaultStartDestination
+        val recommendAllRatings =
+            preferences[PreferenceKeys.RECOMMEND_ALL_RATINGS] ?: Prefs.DEFAULT.recommendAllRatings
         val enabledExperiments = preferences[PreferenceKeys.ENABLED_EXPERIMENTS]?.mapNotNull {
             try {
                 Experiment.valueOf(it)
@@ -898,22 +984,40 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
                 null
             }
         }?.toSet() ?: Prefs.DEFAULT.enabledExperiments
-        val hasVerifiedAge = preferences[PreferenceKeys.HAS_VERIFIED_AGE] ?: Prefs.DEFAULT.getInternalAgeVerificationStatus()
-        val flagSecureMode = preferences[PreferenceKeys.FLAG_SECURE_MODE]?.let { FlagSecureMode.valueOf(it) } ?: Prefs.DEFAULT.flagSecureMode
-        val unfollowedTags = preferences[PreferenceKeys.UNFOLLOWED_TAGS] ?: Prefs.DEFAULT.unfollowedTags
-        val recommendationsTagCount = preferences[PreferenceKeys.RECOMMENDATIONS_TAG_COUNT] ?: Prefs.DEFAULT.recommendationsTagCount
-        val recommendationsPoolSize = preferences[PreferenceKeys.RECOMMENDATIONS_POOL_SIZE] ?: Prefs.DEFAULT.recommendationsPoolSize
-        val internalIgnoreListTimestamp = preferences[PreferenceKeys.INTERNAL_IGNORE_LIST_TIMESTAMP] ?: Prefs.DEFAULT.internalIgnoreListTimestamp
-        val internalIgnoreList = preferences[PreferenceKeys.INTERNAL_IGNORE_LIST] ?: Prefs.DEFAULT.internalIgnoreList
-        val autoplayVideos = preferences[PreferenceKeys.AUTOPLAY_VIDEOS]?.let { AutoplayVideosMode.valueOf(it) } ?: Prefs.DEFAULT.autoplayVideos
-        val unifiedInfoSheet = preferences[PreferenceKeys.UNIFIED_INFO_SHEET] ?: Prefs.DEFAULT.unifiedInfoSheet
-        val darkTheme = preferences[PreferenceKeys.DARK_THEME]?.let { DarkTheme.valueOf(it) } ?: Prefs.DEFAULT.darkTheme
+        val hasVerifiedAge = preferences[PreferenceKeys.HAS_VERIFIED_AGE]
+            ?: Prefs.DEFAULT.getInternalAgeVerificationStatus()
+        val flagSecureMode =
+            preferences[PreferenceKeys.FLAG_SECURE_MODE]?.let { FlagSecureMode.valueOf(it) }
+                ?: Prefs.DEFAULT.flagSecureMode
+        val unfollowedTags =
+            preferences[PreferenceKeys.UNFOLLOWED_TAGS] ?: Prefs.DEFAULT.unfollowedTags
+        val recommendationsTagCount = preferences[PreferenceKeys.RECOMMENDATIONS_TAG_COUNT]
+            ?: Prefs.DEFAULT.recommendationsTagCount
+        val recommendationsPoolSize = preferences[PreferenceKeys.RECOMMENDATIONS_POOL_SIZE]
+            ?: Prefs.DEFAULT.recommendationsPoolSize
+        val internalIgnoreListTimestamp = preferences[PreferenceKeys.INTERNAL_IGNORE_LIST_TIMESTAMP]
+            ?: Prefs.DEFAULT.internalIgnoreListTimestamp
+        val internalIgnoreList =
+            preferences[PreferenceKeys.INTERNAL_IGNORE_LIST] ?: Prefs.DEFAULT.internalIgnoreList
+        val autoplayVideos =
+            preferences[PreferenceKeys.AUTOPLAY_VIDEOS]?.let { AutoplayVideosMode.valueOf(it) }
+                ?: Prefs.DEFAULT.autoplayVideos
+        val unifiedInfoSheet =
+            preferences[PreferenceKeys.UNIFIED_INFO_SHEET] ?: Prefs.DEFAULT.unifiedInfoSheet
+        val darkTheme = preferences[PreferenceKeys.DARK_THEME]?.let { DarkTheme.valueOf(it) }
+            ?: Prefs.DEFAULT.darkTheme
         val followedTags = preferences[PreferenceKeys.FOLLOWED_TAGS] ?: Prefs.DEFAULT.followedTags
-        val defaultBrowseTab = preferences[PreferenceKeys.DEFAULT_BROWSE_TAB]?.let { BrowseTab.valueOf(it) } ?: Prefs.DEFAULT.defaultBrowseTab
-        val profilesForAllTags = preferences[PreferenceKeys.PROFILES_FOR_ALL_TAGS] ?: Prefs.DEFAULT.profilesForAllTags
-        val saucenaoApiKey = preferences[PreferenceKeys.SAUCENAO_API_KEY] ?: Prefs.DEFAULT.saucenaoApiKey
-        val saucenaoAllowNsfw = preferences[PreferenceKeys.SAUCENAO_ALLOW_NSFW] ?: Prefs.DEFAULT.saucenaoAllowNsfw
-        val showResultsCount = preferences[PreferenceKeys.SHOW_RESULTS_COUNT] ?: Prefs.DEFAULT.showResultsCount
+        val defaultBrowseTab =
+            preferences[PreferenceKeys.DEFAULT_BROWSE_TAB]?.let { BrowseTab.valueOf(it) }
+                ?: Prefs.DEFAULT.defaultBrowseTab
+        val profilesForAllTags =
+            preferences[PreferenceKeys.PROFILES_FOR_ALL_TAGS] ?: Prefs.DEFAULT.profilesForAllTags
+        val saucenaoApiKey =
+            preferences[PreferenceKeys.SAUCENAO_API_KEY] ?: Prefs.DEFAULT.saucenaoApiKey
+        val saucenaoAllowNsfw =
+            preferences[PreferenceKeys.SAUCENAO_ALLOW_NSFW] ?: Prefs.DEFAULT.saucenaoAllowNsfw
+        val showResultsCount =
+            preferences[PreferenceKeys.SHOW_RESULTS_COUNT] ?: Prefs.DEFAULT.showResultsCount
 
         return Prefs(
             dataSaver,
@@ -959,17 +1063,22 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
 // I don't know why Proguard is removing this.
 @Keep
-enum class ImageSource(override val label: String, val imageBoard: ImageBoard) : PrefEnum<ImageSource> {
-    SAFEBOORU("Safebooru", Safebooru),
-    DANBOORU("Danbooru", Danbooru),
-    GELBOORU("Gelbooru", Gelbooru),
-    YANDERE("Yande.re", Yandere),
-    R34("Rule34", Rule34)
+enum class ImageSource(
+    @StringRes override val label: Int,
+    val imageBoard: ImageBoard
+) : PrefEnum<ImageSource> {
+    SAFEBOORU(R.string.settings_general_content_source_safebooru, Safebooru),
+    DANBOORU(R.string.settings_general_content_source_danbooru, Danbooru),
+    GELBOORU(R.string.settings_general_content_source_gelbooru, Gelbooru),
+    YANDERE(R.string.settings_general_content_source_yandere, Yandere),
+    R34(R.string.settings_general_content_source_rule34, Rule34)
 }
 
 
-enum class DarkTheme(override val label: String) : PrefEnum<DarkTheme> {
-    ON("Always"),
-    OFF("Never"),
-    AUTO("Follow system")
+enum class DarkTheme(
+    @StringRes override val label: Int
+) : PrefEnum<DarkTheme> {
+    ON(R.string.settings_appearance_dark_theme_on),
+    OFF(R.string.settings_appearance_dark_theme_off),
+    AUTO(R.string.settings_appearance_dark_theme_auto)
 }

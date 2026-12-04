@@ -21,19 +21,21 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moe.apex.breadboard.R
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.util.ExportDirectoryHandler
 import moe.apex.breadboard.util.ImportException
 import moe.apex.breadboard.util.ImportHandler
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.PromptType
 import moe.apex.breadboard.util.StorageLocationSelection
 import moe.apex.breadboard.util.TitleSummary
@@ -144,7 +146,7 @@ fun DataSettingsScreen(navController: NavHostController) {
     if (importedData != null) {
         ImportDialog(
             allowedCategories = PrefCategory.entries.filter { pc -> pc == PrefCategory.BUILD || pc.name in importedData!! },
-            onDismissRequest = { importedData = null}
+            onDismissRequest = { importedData = null }
         ) { categories, merge ->
             scope.launch {
                 val result = importData(context, importedData!!, categories, merge)
@@ -163,7 +165,7 @@ fun DataSettingsScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "Data and storage",
+                title = stringResource(R.string.settings_data_and_storage_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -179,8 +181,8 @@ fun DataSettingsScreen(navController: NavHostController) {
             LazyExpressiveGroup(desiredTopPadding = null) {
                 item {
                     EnumPref(
-                        title = "Data saver",
-                        summary = currentSettings.dataSaver.label,
+                        title = stringResource(R.string.settings_data_and_storage_data_saver_title),
+                        summary = stringResource(currentSettings.dataSaver.label),
                         enumItems = DataSaver.entries,
                         infoText = "When data saver is enabled, images will load in a " +
                                 "lower resolution by default.\n\n" +
@@ -215,8 +217,8 @@ fun DataSettingsScreen(navController: NavHostController) {
                         modifier = Modifier.fillMaxWidth(),
                         title = "Export data",
                         summary = "Export a backup file containing your current settings," +
-                                  "favourite posts, and search history. " +
-                                  "Downloads are not included."
+                                "favourite posts, and search history. " +
+                                "Downloads are not included."
                     ) {
                         showExportDialog = true
                     }

@@ -125,6 +125,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -151,18 +152,25 @@ import moe.apex.breadboard.ui.theme.prefTitle
 
 private const val LARGE_CORNER_DP = 20
 private const val SMALL_CORNER_DP = 4
+
 /** 24dp spacing */
 const val LARGE_SPACER = 24
+
 /** 20dp spacing */
 const val MEDIUM_LARGE_SPACER = 20
+
 /** 16dp spacing */
 const val SMALL_LARGE_SPACER = 16
+
 /** 18dp spacing */
 const val TITLE_SUMMARY_VERTICAL_SPACING = 18
+
 /** 12dp spacing */
 const val MEDIUM_SPACER = 12
+
 /** 8dp spacing */
 const val SMALL_SPACER = 8
+
 /** 4dp spacing */
 const val TINY_SPACER = 4
 private const val VERTICAL_DIVIDER_SPACING = 32
@@ -208,8 +216,8 @@ fun animateBottomCornerSizeForPosition(position: ListItemPosition): Dp {
 
 /** Default drop-in navigation icon to be used in top bars.
 
-    Includes padding by default to fit Breadboard style. For more control, use the overload with
-    a `modifier` parameter. **/
+Includes padding by default to fit Breadboard style. For more control, use the overload with
+a `modifier` parameter. **/
 @Composable
 fun NavigationIcon(navController: NavController?) {
     NavigationIcon(
@@ -220,7 +228,7 @@ fun NavigationIcon(navController: NavController?) {
 
 
 /** A lower level navigation icon that accepts a [modifier] to allow for more flexible behaviour and
-    appearance. */
+appearance. */
 @Composable
 fun NavigationIcon(
     modifier: Modifier,
@@ -231,7 +239,9 @@ fun NavigationIcon(
         FilledIconButton(
             modifier = modifier,
             colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = IconButtonDefaults.filledIconButtonColors().disabledContainerColor.copy(alpha = 0.065f),
+                containerColor = IconButtonDefaults.filledIconButtonColors().disabledContainerColor.copy(
+                    alpha = 0.065f
+                ),
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             onClick = {
@@ -267,7 +277,7 @@ fun LargeTitleBar(
         colors = TopAppBarDefaults.topAppBarColors().copy(
             scrolledContainerColor = BreadboardTheme.colors.titleBar
         ),
-       windowInsets = TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Vertical)
+        windowInsets = TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Vertical)
     )
 }
 
@@ -329,7 +339,7 @@ fun FullscreenLoadingSpinner() {
 
 
 @Composable
-fun PaddingValues.withoutVertical(top: Boolean = true, bottom: Boolean = true) : PaddingValues {
+fun PaddingValues.withoutVertical(top: Boolean = true, bottom: Boolean = true): PaddingValues {
     val lld = LocalLayoutDirection.current
     return PaddingValues(
         start = calculateStartPadding(lld),
@@ -374,9 +384,9 @@ fun MainScreenScaffold(
 
 
 /** A lower level MainScreenScaffold that allows passing in a custom top bar for more
-    fine grained control over its behaviour and appearance.
+fine grained control over its behaviour and appearance.
 
-    [blur] is not supported on Android 11 or below.*/
+[blur] is not supported on Android 11 or below.*/
 @Composable
 fun MainScreenScaffold(
     topAppBar: @Composable () -> Unit,
@@ -561,7 +571,10 @@ private fun TitleSummary(
             // H/V padding are mismatched but this looks more comfortable to me.
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = SMALL_LARGE_SPACER.dp, vertical = TITLE_SUMMARY_VERTICAL_SPACING.dp, )
+                .padding(
+                    horizontal = SMALL_LARGE_SPACER.dp,
+                    vertical = TITLE_SUMMARY_VERTICAL_SPACING.dp,
+                )
                 .alpha(if (enabled) 1f else DISABLED_OPACITY),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -677,7 +690,7 @@ fun HorizontallyScrollingChipsWithLabels(
     if (labels.size != content.size) {
         throw IllegalArgumentException(
             "labels and content lists must be the same size. " +
-            "labels: ${labels.size}, content: ${content.size}"
+                    "labels: ${labels.size}, content: ${content.size}"
         )
     }
     if (labels.isEmpty()) return
@@ -722,7 +735,10 @@ fun HorizontallyScrollingChipsWithLabels(
             LazyColumn(
                 userScrollEnabled = false,
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
-                contentPadding = PaddingValues(start = VERTICAL_DIVIDER_SPACING.dp, end = SMALL_LARGE_SPACER.dp)
+                contentPadding = PaddingValues(
+                    start = VERTICAL_DIVIDER_SPACING.dp,
+                    end = SMALL_LARGE_SPACER.dp
+                )
             ) {
                 for (item in rows) {
                     item {
@@ -744,7 +760,7 @@ val filterChipSolidColor: SelectableChipColors
     )
 
 
-fun String.pluralise(count: Int, pluralised: String) : String {
+fun String.pluralise(count: Int, pluralised: String): String {
     return if (count == 1) this else pluralised
 }
 
@@ -877,21 +893,22 @@ fun SearchHistoryListItem(
                                     if (r !in allowedRatings) continue
                                     FilterChip(
                                         onClick = { },
-                                        label = { Text(r.label) },
+                                        label = { Text(stringResource(r.label)) },
                                         selected = true
                                     )
                                 }
                             }
                         }
                     }
-                    Box(modifier = Modifier
-                        .matchParentSize()
-                        .clickable(
-                            interactionSource = interactionSource, // Shared with the main Surface
-                            indication = null // The Surface will show the ripple so we don't need one here
-                        ) {
-                            onContainerClick()
-                        }
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable(
+                                interactionSource = interactionSource, // Shared with the main Surface
+                                indication = null // The Surface will show the ripple so we don't need one here
+                            ) {
+                                onContainerClick()
+                            }
                     )
                 }
             }
@@ -927,7 +944,11 @@ fun TitledModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
-    contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets.only(WindowInsetsSides.Horizontal) },
+    contentWindowInsets: @Composable () -> WindowInsets = {
+        BottomSheetDefaults.modalWindowInsets.only(
+            WindowInsetsSides.Horizontal
+        )
+    },
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -1066,8 +1087,8 @@ fun ExpressiveTagEntryContainer(
 
 
 /** A higher level expressive container.
-    This has medium width horizontal padding by default so acts as a drop-in container ideal for
-    placement in columns and pairs well with the [ExpressiveGroupHeading]. */
+This has medium width horizontal padding by default so acts as a drop-in container ideal for
+placement in columns and pairs well with the [ExpressiveGroupHeading]. */
 @Composable
 fun ExpressiveContainer(
     modifier: Modifier = Modifier,
@@ -1083,7 +1104,7 @@ fun ExpressiveContainer(
 
 
 /** A lower level expressive container.
-    This does not add padding by default so allows for more flexible placement. */
+This does not add padding by default so allows for more flexible placement. */
 @Composable
 fun BasicExpressiveContainer(
     modifier: Modifier = Modifier,
@@ -1220,7 +1241,6 @@ fun BasicExpressiveGroup(
         }
     }
 }
-
 
 
 /** A reimplementation of [ExpressiveGroup] suitable for use in a [LazyColumn].
@@ -1553,7 +1573,7 @@ fun ButtonListItem(
        Android's permission dialogs used to do this until they made them subjectively worse.
        https://www.androidauthority.com/android-16-permissions-dialog-redesign-3573255/ */
     BreadboardTheme(darkTheme = false) {
-       val colors = colors ?: ButtonDefaults.buttonColors(
+        val colors = colors ?: ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         )
@@ -1620,13 +1640,15 @@ fun ButtonListItem(
                 style = MaterialTheme.typography.labelLarge
             )
         },
-        icon = icon?.let { {
-            Icon(
-                imageVector = it,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-        } },
+        icon = icon?.let {
+            {
+                Icon(
+                    imageVector = it,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        },
         modifier = modifier,
         enabled = enabled,
         colors = colors,
@@ -1652,8 +1674,8 @@ fun rememberIsBlurEnabled(): Boolean {
     // TODO: Maybe also check if the Window-level blurs developer option is enabled?
     return remember(powerManager.isPowerSaveMode) {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            && prefs.isExperimentEnabled(Experiment.IMMERSIVE_UI_EFFECTS)
-            && !powerManager.isPowerSaveMode
+                && prefs.isExperimentEnabled(Experiment.IMMERSIVE_UI_EFFECTS)
+                && !powerManager.isPowerSaveMode
     }
 }
 
@@ -1727,8 +1749,8 @@ fun ApiKeyRequiredPrompt(
 ) {
     ApiKeyPrompt(
         title = "API key needed",
-        summary = "To use ${source.label}, you must first set an API key.\n" +
-                  "Alternatively, choose a different source.",
+        summary = "To use ${stringResource(source.label)}, you must first set an API key.\n" +
+                "Alternatively, choose a different source.",
         modifier = modifier,
         beforeActions = beforeActions
     ) {
@@ -1744,7 +1766,10 @@ fun AiWarning(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(MEDIUM_SPACER.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(
+            MEDIUM_SPACER.dp,
+            Alignment.CenterHorizontally
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -53,10 +54,10 @@ import moe.apex.breadboard.navigation.LibrariesSettings
 import moe.apex.breadboard.util.ChevronRight
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
-import moe.apex.breadboard.util.SmallVerticalSpacer
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.SMALL_SPACER
+import moe.apex.breadboard.util.SmallVerticalSpacer
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.util.WhatsNewState
 import moe.apex.breadboard.util.openUrl
@@ -86,7 +87,7 @@ fun AboutScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "About",
+                title = stringResource(R.string.settings_about_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -102,6 +103,10 @@ fun AboutScreen(navController: NavHostController) {
                 }
             }
         }
+
+        val appNameLabel = stringResource(R.string.app_name)
+        val maintainerLabel = stringResource(R.string.settings_about_maintainer_title)
+        val originalConceptLabel = stringResource(R.string.settings_about_original_concept_title)
 
         LazyColumn(
             modifier = Modifier
@@ -145,7 +150,7 @@ fun AboutScreen(navController: NavHostController) {
                                 )
                                 .crossfade(true)
                                 .build(),
-                            contentDescription = "App Icon",
+                            contentDescription = stringResource(R.string.settings_about_app_icon_title),
                             colorFilter = if (isMonochrome) ColorFilter.tint(MaterialTheme.colorScheme.primary) else null,
                             modifier = Modifier
                                 .requiredSize(112.dp)
@@ -156,7 +161,7 @@ fun AboutScreen(navController: NavHostController) {
                     SmallVerticalSpacer()
 
                     Text(
-                        text = "Breadboard",
+                        text = appNameLabel,
                         style = MaterialTheme.typography.titleLarge
                     )
 
@@ -178,7 +183,7 @@ fun AboutScreen(navController: NavHostController) {
                             text = buildAnnotatedString {
                                 withLink(
                                     LinkAnnotation.Clickable(
-                                        tag = "What's new",
+                                        tag = stringResource(R.string.settings_about_whats_new_title),
                                         styles = TextLinkStyles(
                                             style = SpanStyle(
                                                 color = MaterialTheme.colorScheme.secondary
@@ -188,7 +193,7 @@ fun AboutScreen(navController: NavHostController) {
                                         WhatsNewState.show()
                                     }
                                 ) {
-                                    append("What's new")
+                                    append(stringResource(R.string.settings_about_whats_new_title))
                                 }
                             },
                             style = MaterialTheme.typography.labelLarge
@@ -197,31 +202,31 @@ fun AboutScreen(navController: NavHostController) {
                 }
             }
 
-            LazyExpressiveGroup("Maintainer") {
+            LazyExpressiveGroup(maintainerLabel) {
                 item {
                     GitHubUserContainer(apex2504)
                 }
             }
 
-            LazyExpressiveGroup("Original concept") {
+            LazyExpressiveGroup(originalConceptLabel) {
                 item {
                     GitHubUserContainer(devoxin)
                 }
             }
 
-            LazyExpressiveGroup("Breadboard") {
+            LazyExpressiveGroup(appNameLabel) {
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
                         title = "GitHub",
-                        summary = "Report bugs, request features, or contribute!"
+                        summary = stringResource(R.string.settings_about_github_summary)
                     ) { openUrl(context, "https://github.com/breadboardapp/breadboard") }
                 }
                 item {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
-                        title = "Third-party notices",
-                        summary = "Libraries used in Breadboard",
+                        title = stringResource(R.string.settings_libraries_title),
+                        summary = stringResource(R.string.settings_libraries_summary),
                         trailingIcon = { ChevronRight() }
                     ) { navController.navigate(LibrariesSettings) }
                 }
@@ -242,7 +247,7 @@ private fun GitHubUserContainer(user: GitHubUser) {
         leadingIcon = {
             AsyncImage(
                 model = user.avatarUrl,
-                contentDescription = "Avatar",
+                contentDescription = stringResource(R.string.settings_about_avatar_title),
                 modifier = Modifier.clip(CircleShape)
             )
         },

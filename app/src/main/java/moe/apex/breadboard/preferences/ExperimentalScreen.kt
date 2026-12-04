@@ -13,21 +13,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import moe.apex.breadboard.R
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.LazyExpressiveGroup
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.Summary
 import moe.apex.breadboard.util.TINY_SPACER
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.util.saveIgnoreListWithTimestamp
 import moe.apex.breadboard.util.showToast
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
-import kotlin.collections.emptySet
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +44,7 @@ fun ExperimentalScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "Experimental features",
+                title = stringResource(R.string.settings_experimental_features_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -59,11 +60,7 @@ fun ExperimentalScreen(navController: NavHostController) {
             item {
                 Summary(
                     modifier = Modifier.padding(horizontal = TINY_SPACER.dp),
-                    text = "These features are incomplete and might have bugs. " +
-                           "Future updates may enable an experimental feature by default " +
-                           "(at which point it will be removed from this page), or they may " +
-                           "remove the feature entirely.\n\n" +
-                           "Please report any issues you find with these features on GitHub.",
+                    text = stringResource(R.string.settings_experimental_features_info),
                 )
             }
 
@@ -71,17 +68,25 @@ fun ExperimentalScreen(navController: NavHostController) {
                 for (experiment in Experiment.entries) {
                     item {
                         SwitchPref(
-                            title = experiment.label,
-                            summary = experiment.description,
+                            title = stringResource(experiment.label),
+                            summary = experiment.description?.let {
+                                stringResource(experiment.description)
+                            },
                             checked = experiment.isEnabled(),
                             // Immersive carousel uses a blur modifier which requires Android 12+ to work
                             enabled = experiment != Experiment.IMMERSIVE_UI_EFFECTS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
                         ) {
                             scope.launch {
                                 if (it) {
-                                    preferencesRepository.addToSet(PreferenceKeys.ENABLED_EXPERIMENTS, experiment)
+                                    preferencesRepository.addToSet(
+                                        PreferenceKeys.ENABLED_EXPERIMENTS,
+                                        experiment
+                                    )
                                 } else {
-                                    preferencesRepository.removeFromSet(PreferenceKeys.ENABLED_EXPERIMENTS, experiment)
+                                    preferencesRepository.removeFromSet(
+                                        PreferenceKeys.ENABLED_EXPERIMENTS,
+                                        experiment
+                                    )
                                 }
                             }
                         }
@@ -94,8 +99,8 @@ fun ExperimentalScreen(navController: NavHostController) {
                     TitleSummary(
                         title = "Reset age verification",
                         summary = "This will not disable any currently enabled age-gated " +
-                                  "features, but you will need to re-verify if you manually " +
-                                  "disable and enable them again."
+                                "features, but you will need to re-verify if you manually " +
+                                "disable and enable them again."
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(PreferenceKeys.HAS_VERIFIED_AGE, false)
@@ -109,8 +114,8 @@ fun ExperimentalScreen(navController: NavHostController) {
                     TitleSummary(
                         title = "Clear internal ignore list",
                         summary = "Clear Breadboard's internal ignored tag list. " +
-                                  "This will trigger a slightly longer refresh of your " +
-                                  "recommendations on your next visit."
+                                "This will trigger a slightly longer refresh of your " +
+                                "recommendations on your next visit."
                     ) {
                         viewModel.resetProviders()
                         scope.launch {
