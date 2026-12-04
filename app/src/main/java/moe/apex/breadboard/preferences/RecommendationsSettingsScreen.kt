@@ -210,7 +210,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             if (recentRecommendations.isEmpty()) {
                                 Summary(
                                     modifier = Modifier.padding(SMALL_LARGE_SPACER.dp),
-                                    text = "Add images from ${prefs.imageSource.label} to your " +
+                                    text = "Add images from ${stringResource(prefs.imageSource.label)} to your " +
                                             "favourites to start getting personalised recommendations."
                                 )
                                 return@item
@@ -323,7 +323,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                                 Summary(
                                     modifier = Modifier.padding(SMALL_LARGE_SPACER.dp),
                                     text = "No frequent tags. Add some art from " +
-                                            "${ImageSource.entries[page].label} to your " +
+                                            "${stringResource(ImageSource.entries[page].label)} to your " +
                                             "favourites to get personalised recommendations."
                                 )
                                 return@HorizontalPager

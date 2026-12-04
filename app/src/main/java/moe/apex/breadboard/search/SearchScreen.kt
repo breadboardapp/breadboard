@@ -410,7 +410,7 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                     },
                     placeholder = {
                         Text(
-                            text = "Search ${prefs.imageSource.label}",
+                            text = "Search ${stringResource(prefs.imageSource.label)}",
                             style = MaterialTheme.typography.searchField
                         )
                     },
@@ -732,7 +732,7 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                 Text(
                     text = "Changing image source will clear your search tags. " +
                             "Are you sure you want to change the source from " +
-                            "${data.from.label} to ${data.to.label}?"
+                            "${stringResource(data.from.label)} to ${stringResource(data.to.label)}?"
                 )
             }
         )
@@ -909,7 +909,7 @@ private fun SearchHistorySheet(
                     ) {
                         BaseHeading(
                             modifier = Modifier.padding(start = SMALL_SPACER.dp),
-                            text = "$formattedDate  \u2022  ${entry.source.label}"
+                            text = "$formattedDate  \u2022  ${stringResource(entry.source.label)}"
                         )
                         SearchHistoryListItem(entry) {
                             onSearchHistoryEntryClick(entry)

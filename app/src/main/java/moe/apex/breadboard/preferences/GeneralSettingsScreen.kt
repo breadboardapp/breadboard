@@ -105,7 +105,10 @@ fun GeneralSettingsScreen(navController: NavHostController) {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
                         title = stringResource(R.string.settings_general_manage_api_keys_title),
-                        summary = stringResource(summary, currentSettings.imageSource.label),
+                        summary = stringResource(
+                            summary,
+                            stringResource(currentSettings.imageSource.label)
+                        ),
                         trailingIcon = { ChevronRight() }
                     ) {
                         navController.navigate(ApiKeysSettings)

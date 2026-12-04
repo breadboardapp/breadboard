@@ -1749,7 +1749,7 @@ fun ApiKeyRequiredPrompt(
 ) {
     ApiKeyPrompt(
         title = "API key needed",
-        summary = "To use ${source.label}, you must first set an API key.\n" +
+        summary = "To use ${stringResource(source.label)}, you must first set an API key.\n" +
                 "Alternatively, choose a different source.",
         modifier = modifier,
         beforeActions = beforeActions
