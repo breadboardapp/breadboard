@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -33,8 +34,8 @@ import moe.apex.breadboard.R
 import moe.apex.breadboard.util.ExpressiveContainer
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.ListItemPosition
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.TitleSummary
 
 
@@ -49,7 +50,7 @@ fun LibrariesScreen(navController: NavHostController) {
     MainScreenScaffold(
         topAppBar = {
             LargeTitleBar(
-                title = "Third-party notices",
+                title = stringResource(R.string.settings_libraries_title),
                 scrollBehavior = scrollBehavior,
                 navController = navController
             )
@@ -73,13 +74,17 @@ fun LibrariesScreen(navController: NavHostController) {
                         LazyColumn(contentPadding = PaddingValues(vertical = MEDIUM_SPACER.dp)) {
                             item {
                                 Text(selectedLibrary!!.strippedLicenseContent.takeIf { it.isNotEmpty() }
-                                    ?: "No license text.")
+                                    ?: stringResource(R.string.settings_libraries_no_licence_text))
                             }
                         }
                         HorizontalDivider()
                     }
                 },
-                confirmButton = { TextButton({ selectedLibrary = null }) { Text("Close") } }
+                confirmButton = {
+                    TextButton(onClick = { selectedLibrary = null }) {
+                        Text(stringResource(R.string.action_close))
+                    }
+                }
             )
         }
 
@@ -104,8 +109,11 @@ fun LibrariesScreen(navController: NavHostController) {
                     TitleSummary(
                         modifier = Modifier.fillMaxWidth(),
                         title = library.name,
-                        summary = "Version ${library.artifactVersion}, by ${library.author}\n" +
-                                  library.licenses.joinToString { license -> license.name },
+                        summary = stringResource(
+                            R.string.settings_libraries_version_summary,
+                            library.artifactVersion ?: "",
+                            library.author
+                        ) + library.licenses.joinToString { license -> license.name },
                         onClick = { selectedLibrary = library }
                     )
                 }
