@@ -42,6 +42,11 @@ fun LayoutSettingsScreen(navController: NavHostController) {
             )
         }
     ) {
+        val appearanceAndLayoutLabel =
+            stringResource(R.string.settings_appearance_appearance_and_layout_title)
+        val behaviourLabel =
+            stringResource(R.string.settings_appearance_behaviour_title)
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -50,12 +55,12 @@ fun LayoutSettingsScreen(navController: NavHostController) {
             contentPadding = PaddingValues(MEDIUM_SPACER.dp),
         ) {
             LazyExpressiveGroup(
-                title = "Appearance and layout",
+                title = appearanceAndLayoutLabel,
                 desiredTopPadding = null
             ) {
                 item {
                     EnumPref(
-                        title = "Dark theme",
+                        title = stringResource(R.string.settings_appearance_dark_theme_title),
                         summary = currentSettings.darkTheme.label,
                         enumItems = DarkTheme.entries.filter { entry ->
                             // Hide the auto option if system dark theme is not supported
@@ -74,10 +79,9 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 }
                 item {
                     ReorderablePref(
-                        title = "Reorder image actions",
-                        dialogTitle = "Image actions",
-                        summary = "Customise the order of actions in the image viewer. The top " +
-                                "action will be displayed separately in its own dedicated button.",
+                        title = stringResource(R.string.settings_appearance_reorder_image_actions_title),
+                        dialogTitle = stringResource(R.string.settings_appearance_reorder_image_actions_dialog_title),
+                        summary = stringResource(R.string.settings_appearance_reorder_image_actions_summary),
                         items = currentSettings.imageViewerActions
                     ) {
                         scope.launch {
@@ -91,8 +95,8 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.useStaggeredGrid,
-                        title = "Staggered grid",
-                        summary = "Use a staggered grid for images rather than a uniform grid."
+                        title = stringResource(R.string.settings_appearance_staggered_grid_title),
+                        summary = stringResource(R.string.settings_appearance_staggered_grid_summary)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -105,9 +109,8 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.unifiedInfoSheet,
-                        title = "Classic info sheet",
-                        summary = "Display all art information in a single scrollable " +
-                                "list rather than organising it into tabs."
+                        title = stringResource(R.string.settings_appearance_classic_info_sheet_title),
+                        summary = stringResource(R.string.settings_appearance_classic_info_sheet_summary)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -120,8 +123,8 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.showResultsCount,
-                        title = "Show search result count",
-                        summary = "Show the total number of unfiltered results in search."
+                        title = stringResource(R.string.settings_appearance_show_search_result_count_title),
+                        summary = stringResource(R.string.settings_appearance_show_search_result_count_summary)
                     ) {
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -133,10 +136,10 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 }
             }
 
-            LazyExpressiveGroup("Behaviour") {
+            LazyExpressiveGroup(behaviourLabel) {
                 item {
                     EnumPref(
-                        title = "Start page",
+                        title = stringResource(R.string.settings_appearance_start_page_title),
                         summary = currentSettings.defaultStartDestination.label,
                         enumItems = StartDestination.entries,
                         selectedItem = currentSettings.defaultStartDestination,
@@ -154,9 +157,8 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     SwitchPref(
                         checked = currentSettings.defaultBrowseTab == BrowseTab.FOLLOWING,
-                        title = "Prefer Following tab",
-                        summary = "By default, open the Following tab instead of the For You " +
-                                "tab on the Browse page.",
+                        title = stringResource(R.string.settings_appearance_prefer_following_tab_title),
+                        summary = stringResource(R.string.settings_appearance_prefer_following_tab_summary),
                     ) { following ->
                         scope.launch {
                             preferencesRepository.updatePref(
@@ -168,7 +170,7 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 }
                 item {
                     EnumPref(
-                        title = "Hide app content",
+                        title = stringResource(R.string.settings_appearance_hide_app_content_title),
                         summary = currentSettings.flagSecureMode.label,
                         enumItems = FlagSecureMode.entries,
                         selectedItem = currentSettings.flagSecureMode

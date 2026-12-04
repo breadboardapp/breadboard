@@ -13,6 +13,15 @@
     <string name="action_download">Download</string>
     <string name="action_share">Share</string>
 
+    <!-- Browse -->
+    <string name="browse_title">Browse</string>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+
+    <!-- Favourites -->
+    <string name="favourites_title">Favourites</string>
+
     <!-- Settings -->
     <string name="settings_title">Settings</string>
 
@@ -74,6 +83,22 @@
     <!-- Appearance and behaviour -->
     <string name="settings_appearance_title">Appearance and behaviour</string>
     <string name="settings_appearance_summary">Appearance, layout, and behaviour options.</string>
+    <string name="settings_appearance_appearance_and_layout_title">Appearance and layout</string>
+    <string name="settings_appearance_dark_theme_title">Dark theme</string>
+    <string name="settings_appearance_reorder_image_actions_title">Reorder image actions</string>
+    <string name="settings_appearance_reorder_image_actions_summary">Customise the order of actions in the image viewer. The top action will be displayed separately in its own dedicated button.</string>
+    <string name="settings_appearance_reorder_image_actions_dialog_title">Image actions</string>
+    <string name="settings_appearance_staggered_grid_title">Staggered grid</string>
+    <string name="settings_appearance_staggered_grid_summary">Use a staggered grid for images rather than a uniform grid.</string>
+    <string name="settings_appearance_classic_info_sheet_title">Classic info sheet</string>
+    <string name="settings_appearance_classic_info_sheet_summary">Display all art information in a single scrollable list rather than organising it into tabs.</string>
+    <string name="settings_appearance_show_search_result_count_title">Show search result count</string>
+    <string name="settings_appearance_show_search_result_count_summary">Show the total number of unfiltered results in search.</string>
+    <string name="settings_appearance_behaviour_title">Behaviour</string>
+    <string name="settings_appearance_start_page_title">Start page</string>
+    <string name="settings_appearance_prefer_following_tab_title">Prefer Following tab</string>
+    <string name="settings_appearance_prefer_following_tab_summary">By default, open the Following tab instead of the For You tab on the Browse page.</string>
+    <string name="settings_appearance_hide_app_content_title">Hide app content</string>
 
     <!-- Data and storage -->
     <string name="settings_data_and_storage_title">Data and storage</string>
