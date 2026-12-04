@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,18 +36,17 @@ import kotlinx.coroutines.launch
 import moe.apex.breadboard.image.ImageBoardAuth
 import moe.apex.breadboard.image.ImageBoardRequirement
 import moe.apex.breadboard.image.ImageRating
+import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
 import moe.apex.breadboard.preferences.Experiment
 import moe.apex.breadboard.preferences.ImageSource
 import moe.apex.breadboard.preferences.LocalPreferences
 import moe.apex.breadboard.preferences.PreferenceKeys
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.util.AgeVerification
+import moe.apex.breadboard.util.ApiKeyRequiredPrompt
 import moe.apex.breadboard.util.HorizontallyScrollingChipsWithLabels
-import java.text.NumberFormat
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.MainScreenScaffold
-import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
-import moe.apex.breadboard.util.ApiKeyRequiredPrompt
 import moe.apex.breadboard.util.PullToRefreshControllerDefaults
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
 import moe.apex.breadboard.util.ScrollToTopArrow
@@ -57,11 +57,17 @@ import moe.apex.breadboard.util.pluralise
 import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.util.rememberPullToRefreshController
 import moe.apex.breadboard.viewmodel.SearchResultsViewModel
+import java.text.NumberFormat
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchResults(navController: NavController, source: ImageSource, tagList: List<String>, viewModel: SearchResultsViewModel = viewModel()) {
+fun SearchResults(
+    navController: NavController,
+    source: ImageSource,
+    tagList: List<String>,
+    viewModel: SearchResultsViewModel = viewModel()
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = LocalPreferences.current
@@ -135,31 +141,33 @@ fun SearchResults(navController: NavController, source: ImageSource, tagList: Li
         viewModel.loadMore()
     }
 
-    val ratingRows: List<@Composable () -> Unit> = availableRatingsForCurrentSource.map { rating -> {
-        FilterChip(
-            selected = rating in selectedRatings,
-            label = { Text(rating.label) },
-            colors = filterChipSolidColor,
-            border = null,
-            onClick = {
-                if (rating in selectedRatings) {
-                    viewModel.removeRating(rating)
-                } else {
-                    if (rating != ImageRating.SAFE && !AgeVerification.hasVerifiedAge(prefs)) {
-                        showAgeVerificationDialog = true
-                        return@FilterChip
+    val ratingRows: List<@Composable () -> Unit> = availableRatingsForCurrentSource.map { rating ->
+        {
+            FilterChip(
+                selected = rating in selectedRatings,
+                label = { Text(stringResource(rating.label)) },
+                colors = filterChipSolidColor,
+                border = null,
+                onClick = {
+                    if (rating in selectedRatings) {
+                        viewModel.removeRating(rating)
                     } else {
-                        viewModel.addRating(rating)
+                        if (rating != ImageRating.SAFE && !AgeVerification.hasVerifiedAge(prefs)) {
+                            showAgeVerificationDialog = true
+                            return@FilterChip
+                        } else {
+                            viewModel.addRating(rating)
+                        }
+                    }
+                    scope.launch {
+                        preferencesRepository.updateSet(
+                            PreferenceKeys.RATINGS_FILTER,
+                            viewModel.selectedRatings.value.map { it.name })
                     }
                 }
-                scope.launch {
-                    preferencesRepository.updateSet(
-                        PreferenceKeys.RATINGS_FILTER,
-                        viewModel.selectedRatings.value.map { it.name })
-                }
-            }
-        )
-    } }
+            )
+        }
+    }
 
     val imagesToDisplay = remember(viewModelImages, blockedTags, selectedRatings) {
         viewModel.filterImages(if (filterLocally) selectedRatings else null)
@@ -186,7 +194,12 @@ fun SearchResults(navController: NavController, source: ImageSource, tagList: Li
                         } else {
                             val text = NumberFormat.getInstance().format(totalResultsCount ?: 0)
                             Text(
-                                text = "$text ${"result".pluralise(totalResultsCount ?: 0, "results")}",
+                                text = "$text ${
+                                    "result".pluralise(
+                                        totalResultsCount ?: 0,
+                                        "results"
+                                    )
+                                }",
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
@@ -209,7 +222,7 @@ fun SearchResults(navController: NavController, source: ImageSource, tagList: Li
     ) { padding ->
         val needsAuth = remember {
             source.imageBoard.apiKeyRequirement == ImageBoardRequirement.REQUIRED &&
-            prefs.authFor(source, context) == null
+                    prefs.authFor(source, context) == null
         }
 
         if (needsAuth) {
@@ -245,7 +258,11 @@ fun SearchResults(navController: NavController, source: ImageSource, tagList: Li
                     FlexibleImageGridDefaults.NoImages()
                 }
             },
-            contentPadding = PaddingValues(top = SMALL_LARGE_SPACER.dp, start = SMALL_LARGE_SPACER.dp, end = SMALL_LARGE_SPACER.dp),
+            contentPadding = PaddingValues(
+                top = SMALL_LARGE_SPACER.dp,
+                start = SMALL_LARGE_SPACER.dp,
+                end = SMALL_LARGE_SPACER.dp
+            ),
             headerItems = {
                 if (filterLocally) {
                     item {

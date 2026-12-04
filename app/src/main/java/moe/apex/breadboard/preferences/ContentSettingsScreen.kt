@@ -85,7 +85,7 @@ fun ContentSettingsScreen(navController: NavHostController) {
                 item {
                     EnumPref(
                         title = stringResource(R.string.settings_content_autoplay_title),
-                        summary = currentSettings.autoplayVideos.label,
+                        summary = stringResource(currentSettings.autoplayVideos.label),
                         infoText = stringResource(R.string.settings_content_autoplay_info),
                         enumItems = AutoplayVideosMode.entries,
                         selectedItem = currentSettings.autoplayVideos,

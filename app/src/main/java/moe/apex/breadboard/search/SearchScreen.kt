@@ -85,7 +85,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -109,21 +111,22 @@ import moe.apex.breadboard.prefs
 import moe.apex.breadboard.tag.TagSuggestion
 import moe.apex.breadboard.ui.theme.searchField
 import moe.apex.breadboard.util.AgeVerification
-import moe.apex.breadboard.util.CHIP_SPACING
-import moe.apex.breadboard.util.HorizontallyScrollingChipsWithLabels
-import moe.apex.breadboard.util.ListItemPosition
-import moe.apex.breadboard.util.MainScreenScaffold
 import moe.apex.breadboard.util.BOTTOM_APP_BAR_HEIGHT
 import moe.apex.breadboard.util.BaseHeading
-import moe.apex.breadboard.util.SearchHistoryListItem
+import moe.apex.breadboard.util.CHIP_SPACING
 import moe.apex.breadboard.util.ExpressiveTagEntryContainer
+import moe.apex.breadboard.util.HorizontallyScrollingChipsWithLabels
 import moe.apex.breadboard.util.LARGE_SPACER
-import moe.apex.breadboard.util.SMALL_SPACER
-import moe.apex.breadboard.util.SmallVerticalSpacer
-import moe.apex.breadboard.util.TitledModalBottomSheet
+import moe.apex.breadboard.util.ListItemPosition
 import moe.apex.breadboard.util.MEDIUM_SPACER
+import moe.apex.breadboard.util.MainScreenScaffold
+import moe.apex.breadboard.util.MediumEmphasisCenteredLabel
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
+import moe.apex.breadboard.util.SMALL_SPACER
+import moe.apex.breadboard.util.SearchHistoryListItem
+import moe.apex.breadboard.util.SmallVerticalSpacer
 import moe.apex.breadboard.util.TINY_SPACER
+import moe.apex.breadboard.util.TitledModalBottomSheet
 import moe.apex.breadboard.util.availableRatingsForCurrentSource
 import moe.apex.breadboard.util.availableRatingsForSource
 import moe.apex.breadboard.util.bouncyAnimationSpec
@@ -133,11 +136,9 @@ import moe.apex.breadboard.util.largerShape
 import moe.apex.breadboard.util.navBarHeight
 import moe.apex.breadboard.util.pluralise
 import moe.apex.breadboard.util.showToast
+import moe.apex.breadboard.viewmodel.getGlobalViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
-import androidx.compose.ui.platform.LocalLocale
-import moe.apex.breadboard.util.MediumEmphasisCenteredLabel
-import moe.apex.breadboard.viewmodel.getGlobalViewModel
 
 
 const val ANIMATION_DURATION_MS = 300
@@ -175,21 +176,27 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
 
     // I'm sorry future me
     var useExpansionAnimation by remember { mutableStateOf(shouldShowSuggestions) }
-    val enterTransitionNoSuggestions = fadeIn(animationSpec = tween(durationMillis = ANIMATION_DURATION_MS))
-    val exitTransitionNoSuggestions = fadeOut(animationSpec = tween(durationMillis = ANIMATION_DURATION_MS))
+    val enterTransitionNoSuggestions =
+        fadeIn(animationSpec = tween(durationMillis = ANIMATION_DURATION_MS))
+    val exitTransitionNoSuggestions =
+        fadeOut(animationSpec = tween(durationMillis = ANIMATION_DURATION_MS))
 
     val enterTransitionWithSuggestions = expandVertically(
         animationSpec = tween(durationMillis = ANIMATION_DURATION_MS, easing = EaseOutBack)
-    ) + fadeIn(animationSpec = tween(
+    ) + fadeIn(
+        animationSpec = tween(
             durationMillis = ANIMATION_DURATION_MS,
             delayMillis = if (shouldShowSuggestions) ANIMATION_DURATION_MS else 0
-    ))
+        )
+    )
     val exitTransitionWithSuggestions = fadeOut(
         animationSpec = tween(durationMillis = ANIMATION_DURATION_MS)
-    ) + shrinkVertically(animationSpec = tween(
+    ) + shrinkVertically(
+        animationSpec = tween(
             durationMillis = ANIMATION_DURATION_MS,
             delayMillis = if (shouldShowSuggestions) ANIMATION_DURATION_MS else 0
-    ))
+        )
+    )
 
     LaunchedEffect(shouldShowSuggestions) {
         if (shouldShowSuggestions) {
@@ -274,13 +281,19 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                 prefs.imageSource.imageBoard.localFilterType == ImageBoardRequirement.REQUIRED &&
                 !prefs.filterRatingsLocally
             ) {
-                return showToast(context, "Enable the 'Filter ratings locally' option to filter ratings on this source.")
+                return showToast(
+                    context,
+                    "Enable the 'Filter ratings locally' option to filter ratings on this source."
+                )
             } else if (
                 prefs.imageSource.imageBoard.localFilterType == ImageBoardRequirement.RECOMMENDED &&
                 !prefs.filterRatingsLocally &&
                 prefs.authFor(prefs.imageSource, context) == null
             ) {
-                return showToast(context, "Set an API key or enable the 'Filter ratings locally' option to filter ratings on this source.")
+                return showToast(
+                    context,
+                    "Set an API key or enable the 'Filter ratings locally' option to filter ratings on this source."
+                )
             }
         }
 
@@ -303,7 +316,7 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
         }
 
         val ratingsFilter = if (prefs.filterRatingsLocally) emptyList()
-                            else ImageRating.buildQueryListFor(*prefs.ratingsFilter.toTypedArray())
+        else ImageRating.buildQueryListFor(*prefs.ratingsFilter.toTypedArray())
 
         val tags = tagChipList.map { it.formattedLabel }.toMutableList().apply {
             for (rating in ratingsFilter) {
@@ -316,7 +329,10 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
 
     fun beginSearch() {
         if (searchString.isEmpty()) return performSearch()
-        if (mostRecentSuggestions.isEmpty() || !shouldShowSuggestions) return showToast(context, "No matching tags")
+        if (mostRecentSuggestions.isEmpty() || !shouldShowSuggestions) return showToast(
+            context,
+            "No matching tags"
+        )
 
         addToFilter(mostRecentSuggestions[0])
         searchString = ""
@@ -339,7 +355,10 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                         containerColor = buttonColour,
                         contentColor = contentColor
                     ),
-                    contentPadding = PaddingValues(horizontal = contentPadding, vertical = SMALL_SPACER.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = contentPadding,
+                        vertical = SMALL_SPACER.dp
+                    ),
                     modifier = Modifier.widthIn(min = 40.dp) // Icon button surface size
                 ) {
                     Icon(
@@ -420,7 +439,11 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                                     val text = clipboard.nativeClipboard.primaryClip
                                         .takeIf {
                                             val mimeType = it?.description?.getMimeType(0)
-                                            mimeType != null && mimeType in setOf("text/plain", "text/html", "text/x-moz-url")
+                                            mimeType != null && mimeType in setOf(
+                                                "text/plain",
+                                                "text/html",
+                                                "text/x-moz-url"
+                                            )
                                         }
                                         ?.getItemAt(0)
                                         ?.text
@@ -516,12 +539,15 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                     {
                         FilterChip(
                             selected = prefs.imageSource == it,
-                            label = { Text(it.label) },
+                            label = { Text(stringResource(it.label)) },
                             colors = filterChipSolidColor,
                             border = null,
                             onClick = {
                                 if (it == currentSource) return@FilterChip
-                                if (it != ImageSource.SAFEBOORU && !AgeVerification.hasVerifiedAge(prefs)) {
+                                if (it != ImageSource.SAFEBOORU && !AgeVerification.hasVerifiedAge(
+                                        prefs
+                                    )
+                                ) {
                                     showAgeVerificationDialog = true
                                     return@FilterChip
                                 }
@@ -551,7 +577,7 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                         {
                             FilterChip(
                                 selected = it in prefs.ratingsFilter,
-                                label = { Text(it.label) },
+                                label = { Text(stringResource(it.label)) },
                                 colors = filterChipSolidColor,
                                 border = null,
                                 onClick = {
@@ -562,11 +588,17 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                                                 it
                                             )
                                         } else {
-                                            if (it != ImageRating.SAFE && !AgeVerification.hasVerifiedAge(prefs)) {
+                                            if (it != ImageRating.SAFE && !AgeVerification.hasVerifiedAge(
+                                                    prefs
+                                                )
+                                            ) {
                                                 showAgeVerificationDialog = true
                                                 return@launch
                                             }
-                                            Log.i("Breadboard", "current ratings filter: ${prefs.ratingsFilter}")
+                                            Log.i(
+                                                "Breadboard",
+                                                "current ratings filter: ${prefs.ratingsFilter}"
+                                            )
                                             context.prefs.addToSet(
                                                 key = PreferenceKeys.RATINGS_FILTER,
                                                 item = it,
@@ -627,7 +659,7 @@ fun SearchScreen(navController: NavController, focusRequester: FocusRequester) {
                     }
                     if (tagChipList.isNotEmpty()) {
                         item(key = "") {
-                            FilledIconButton (
+                            FilledIconButton(
                                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.secondary),
                                 modifier = Modifier
                                     .height(FilterChipDefaults.Height)

@@ -148,7 +148,7 @@ fun ApiKeysSettingsScreen(
                         }
 
                         TitleSummary(
-                            title = imageBoard.label,
+                            title = stringResource(imageBoard.label),
                             summary = stringResource(summary, imageBoard.label),
                             enabled = requirement != ImageBoardRequirement.NOT_NEEDED,
                             trailingIcon = if (imageBoard == currentSettings.imageSource) {

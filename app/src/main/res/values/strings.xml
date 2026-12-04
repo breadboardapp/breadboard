@@ -12,12 +12,22 @@
     <string name="action_info">Info</string>
     <string name="action_download">Download</string>
     <string name="action_share">Share</string>
+    <string name="action_about">About</string>
+    <string name="action_favourite">Favourite</string>
+    <string name="action_toggle_hd">Toggle HD</string>
 
     <!-- Browse -->
     <string name="browse_title">Browse</string>
+    <string name="browse_for_you_title">For You</string>
+    <string name="browse_following_title">Following</string>
 
     <!-- Search -->
     <string name="search_title">Search</string>
+    <string name="search_content_rating_safe">General</string>
+    <string name="search_content_rating_sensitive">Sensitive</string>
+    <string name="search_content_rating_questionable">Questionable</string>
+    <string name="search_content_rating_explicit">Explicit</string>
+    <string name="search_content_rating_unknown">Unknown</string>
 
     <!-- Favourites -->
     <string name="favourites_title">Favourites</string>
@@ -29,6 +39,11 @@
     <string name="settings_general_title">General</string>
     <string name="settings_general_summary">Content source, search history, and links.</string>
     <string name="settings_general_content_source_title">Content source</string>
+    <string name="settings_general_content_source_safebooru">Safebooru</string>
+    <string name="settings_general_content_source_danbooru">Danbooru</string>
+    <string name="settings_general_content_source_gelbooru">Gelbooru</string>
+    <string name="settings_general_content_source_yandere">Yande.re</string>
+    <string name="settings_general_content_source_rule34">Rule34</string>
     <string name="settings_general_manage_api_keys_title">Manage API keys</string>
     <string name="settings_general_manage_api_keys_summary_required">%1$s requires an API key. Set one here.</string>
     <string name="settings_general_manage_api_keys_summary_recommended">%1$s requires an API key for the best experience. Set one here.</string>
@@ -65,6 +80,9 @@
     <string name="settings_content_manage_recommendations_summary">Fine-tune your recommendations by customising which tags can be used to recommend new content.</string>
     <string name="settings_content_autoplay_title">Automatically play videos</string>
     <string name="settings_content_autoplay_info">Control whether videos will automatically play when opening them.\n\nWhen this is enabled, videos will start muted until you manually unmute by tapping the icon or your device\'s volume up button.</string>
+    <string name="settings_content_autoplay_on">Always</string>
+    <string name="settings_content_autoplay_off">Never</string>
+    <string name="settings_content_autoplay_auto">When data saver is inactive</string>
     <string name="settings_content_filtering_title">Filtering</string>
     <string name="settings_content_manage_blocked_tags_title">Manage blocked tags</string>
     <string name="settings_content_manage_blocked_tags_summary">Add or remove tags to block from search results and recommendations.</string>
@@ -85,6 +103,9 @@
     <string name="settings_appearance_summary">Appearance, layout, and behaviour options.</string>
     <string name="settings_appearance_appearance_and_layout_title">Appearance and layout</string>
     <string name="settings_appearance_dark_theme_title">Dark theme</string>
+    <string name="settings_appearance_dark_theme_on">Always</string>
+    <string name="settings_appearance_dark_theme_off">Never</string>
+    <string name="settings_appearance_dark_theme_auto">Follow system</string>
     <string name="settings_appearance_reorder_image_actions_title">Reorder image actions</string>
     <string name="settings_appearance_reorder_image_actions_summary">Customise the order of actions in the image viewer. The top action will be displayed separately in its own dedicated button.</string>
     <string name="settings_appearance_reorder_image_actions_dialog_title">Image actions</string>
@@ -99,10 +120,17 @@
     <string name="settings_appearance_prefer_following_tab_title">Prefer Following tab</string>
     <string name="settings_appearance_prefer_following_tab_summary">By default, open the Following tab instead of the For You tab on the Browse page.</string>
     <string name="settings_appearance_hide_app_content_title">Hide app content</string>
+    <string name="settings_appearance_hide_app_content_on">Always</string>
+    <string name="settings_appearance_hide_app_content_off">Never</string>
+    <string name="settings_appearance_hide_app_content_auto">When in Incognito mode</string>
 
     <!-- Data and storage -->
     <string name="settings_data_and_storage_title">Data and storage</string>
     <string name="settings_data_and_storage_summary">Data saver, downloads, and import/export.</string>
+    <string name="settings_data_and_storage_data_saver_title">Data saver</string>
+    <string name="settings_data_and_storage_data_saver_on">Always</string>
+    <string name="settings_data_and_storage_data_saver_off">Never</string>
+    <string name="settings_data_and_storage_data_saver_auto">When using mobile data</string>
 
     <!-- About -->
     <string name="settings_about_title">About</string>
@@ -119,4 +147,14 @@
     <string name="settings_libraries_summary">Libraries used in Breadboard</string>
     <string name="settings_libraries_no_licence_text">No licence text.</string>
     <string name="settings_libraries_version_summary">Version %1$s, by %2$s\n</string>
+
+    <!-- Experimental features -->
+    <string name="settings_experimental_features_title">Experimental features</string>
+    <string name="settings_experimental_features_info">These features are incomplete and might have bugs. Future updates may enable an experimental feature by default (at which point it will be removed from this page), or they may remove the feature entirely.\n\nPlease report any issues you find with these features on GitHub.</string>
+    <string name="settings_experimental_features_always_animate_scroll_title">Always animate scroll-to-top</string>
+    <string name="settings_experimental_features_always_animate_scroll_summary">Enable smooth scrolling on all pages when using the scroll-to-top button.</string>
+    <string name="settings_experimental_features_immersive_ui_title">Immersive UI effects</string>
+    <string name="settings_experimental_features_immersive_ui_summary">Enables immersive UI effects such as blur and translucency. Not all devices support this feature. Disable if you experience poor performance.</string>
+    <string name="settings_experimental_features_copy_to_clipboard_title">Copy images to clipboard</string>
+    <string name="settings_experimental_features_copy_to_clipboard_summary">Adds the ability to long-press the download button to copy images to the clipboard instead of saving them.</string>
 </resources>

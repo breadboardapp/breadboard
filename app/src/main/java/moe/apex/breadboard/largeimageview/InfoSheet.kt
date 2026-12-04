@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -90,10 +91,10 @@ import moe.apex.breadboard.util.CombinedClickableFilterChip
 import moe.apex.breadboard.util.ExpressiveGroupScope
 import moe.apex.breadboard.util.HorizontalFloatingToolbarOptionalFab
 import moe.apex.breadboard.util.LARGE_SPACER
+import moe.apex.breadboard.util.LazyExpressiveGroup
 import moe.apex.breadboard.util.ListItemPosition
 import moe.apex.breadboard.util.MEDIUM_LARGE_SPACER
 import moe.apex.breadboard.util.MEDIUM_SPACER
-import moe.apex.breadboard.util.LazyExpressiveGroup
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
 import moe.apex.breadboard.util.TINY_SPACER
 import moe.apex.breadboard.util.TITLE_SUMMARY_VERTICAL_SPACING
@@ -145,7 +146,10 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
     val unified = prefs.unifiedInfoSheet
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
-        enabledValues = if (unified) SheetValue.entries.toSet() else setOf(SheetValue.Expanded, SheetValue.Hidden),
+        enabledValues = if (unified) SheetValue.entries.toSet() else setOf(
+            SheetValue.Expanded,
+            SheetValue.Hidden
+        ),
     )
     var sheetPage by remember { mutableStateOf(InfoSheetPage.SOURCES) }
 
@@ -171,7 +175,11 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
     var selectedTag: String? by remember { mutableStateOf(null) }
     var selectedTagCategory: TagCategory? by remember { mutableStateOf(null) }
 
-    fun startTagSearch(tag: String, category: TagCategory, artistProfileForUncategorisedTags: Boolean = false) {
+    fun startTagSearch(
+        tag: String,
+        category: TagCategory,
+        artistProfileForUncategorisedTags: Boolean = false
+    ) {
         hideAndThen {
             if (category == TagCategory.ARTIST || (category == TagCategory.GENERAL && artistProfileForUncategorisedTags)) {
                 navController.navigate(ArtistProfile(tag, image.imageSource))
@@ -186,7 +194,7 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
         }
     }
 
-    val onCopyClick: (String) -> Unit = { scope.launch { copyText(context, clip, it) }}
+    val onCopyClick: (String) -> Unit = { scope.launch { copyText(context, clip, it) } }
 
     TitledModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -229,7 +237,10 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
                             selectedTagCategory == TagCategory.META -> MetaAction
                             selectedTagCategory == TagCategory.GENERAL -> GeneralAction
                             else -> {
-                                Log.w("InfoSheet", "Action not implemented for category: $selectedTagCategory")
+                                Log.w(
+                                    "InfoSheet",
+                                    "Action not implemented for category: $selectedTagCategory"
+                                )
                                 GeneralAction
                             }
                         }
@@ -313,15 +324,21 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
         Box(
             modifier = Modifier
                 .padding(horizontal = MEDIUM_SPACER.dp)
-                .clip(RoundedCornerShape(topStart = largerShapeCornerSize, topEnd = largerShapeCornerSize))
+                .clip(
+                    RoundedCornerShape(
+                        topStart = largerShapeCornerSize,
+                        topEnd = largerShapeCornerSize
+                    )
+                )
         ) {
             // https://www.crunchyroll.com/series/GP5HJ8E81/
             val onLinkClick = { url: String ->
                 openUrl(context, url)
             }
-            val onBrowserLinkClick = { url: String -> // Bypass Breadboard's handling of file URLs like for Yande.re
-                launchInWebBrowser(context, url)
-            }
+            val onBrowserLinkClick =
+                { url: String -> // Bypass Breadboard's handling of file URLs like for Yande.re
+                    launchInWebBrowser(context, url)
+                }
             val onTagLongClick = { tag: String, category: TagCategory ->
                 selectedTag = tag
                 selectedTagCategory = category
@@ -356,7 +373,12 @@ fun InfoSheet(navController: NavController, image: Image, onDismissRequest: () -
                             onBrowserLinkClick = onBrowserLinkClick,
                             onCopyClick = onCopyClick,
                             onViewParentClick = onViewParentClick,
-                            onViewRelatedClick = { startTagSearch("parent:$it", TagCategory.GENERAL) },
+                            onViewRelatedClick = {
+                                startTagSearch(
+                                    "parent:$it",
+                                    TagCategory.GENERAL
+                                )
+                            },
                             onTagClick = { tag, category -> startTagSearch(tag, category) },
                             onTagLongClick = onTagLongClick
                         )
@@ -437,7 +459,9 @@ private fun BottomToolbarButton(
         TextButton(
             modifier = textButtonModifier
                 .heightIn(min = LocalMinimumInteractiveComponentSize.current)
-                .semantics { this.selected = isActive }, // We're using this button basically as a tab, so we should provide a way to indicate to talkback that it's selected.
+                .semantics {
+                    this.selected = isActive
+                }, // We're using this button basically as a tab, so we should provide a way to indicate to talkback that it's selected.
             onClick = onClick,
             colors = ButtonDefaults.textButtonColors(
                 contentColor = contentColor
@@ -581,7 +605,7 @@ private fun LazyListScope.infoContentItems(
                 position = ListItemPosition.SINGLE_ELEMENT
             ) {
                 TitleSummary(
-                    title = image.metadata!!.rating.label,
+                    title = stringResource(image.metadata!!.rating.label),
                     summary = "Rating"
                 )
             }
@@ -591,7 +615,7 @@ private fun LazyListScope.infoContentItems(
                 position = ListItemPosition.SINGLE_ELEMENT
             ) {
                 TitleSummary(
-                    title = image.imageSource.label,
+                    title = stringResource(image.imageSource.label),
                     summary = "Imageboard"
                 )
             }
@@ -603,8 +627,12 @@ private fun LazyListScope.infoContentItems(
             UrlItem(
                 label = "Source",
                 url = it,
-                onLinkClick = if (it.isWebLink()) { { onLinkClick(it) } } else null,
-                onCopyClick = if (it.isWebLink()) { { onCopyClick(it) } } else null
+                onLinkClick = if (it.isWebLink()) {
+                    { onLinkClick(it) }
+                } else null,
+                onCopyClick = if (it.isWebLink()) {
+                    { onCopyClick(it) }
+                } else null
             )
         }
 

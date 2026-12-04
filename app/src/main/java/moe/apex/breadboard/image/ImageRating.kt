@@ -1,20 +1,24 @@
 package moe.apex.breadboard.image
 
+import androidx.annotation.StringRes
+import moe.apex.breadboard.R
 import moe.apex.breadboard.preferences.PrefEnum
 
 
-private val FILTER_SAFE         = listOf("-rating:safe", "-rating:general", "-rating:g")
-private val FILTER_SENSITIVE    = listOf("-rating:sensitive", "-rating:s")
+private val FILTER_SAFE = listOf("-rating:safe", "-rating:general", "-rating:g")
+private val FILTER_SENSITIVE = listOf("-rating:sensitive", "-rating:s")
 private val FILTER_QUESTIONABLE = listOf("-rating:questionable", "-rating:q")
-private val FILTER_EXPLICIT     = listOf("-rating:explicit", "-rating:e")
+private val FILTER_EXPLICIT = listOf("-rating:explicit", "-rating:e")
 
 
-enum class ImageRating(override val label: String) : PrefEnum<ImageRating> {
-    SAFE("General"),
-    SENSITIVE("Sensitive"),
-    QUESTIONABLE("Questionable"),
-    EXPLICIT("Explicit"),
-    UNKNOWN("Unknown");
+enum class ImageRating(
+    @StringRes override val label: Int
+) : PrefEnum<ImageRating> {
+    SAFE(R.string.search_content_rating_safe),
+    SENSITIVE(R.string.search_content_rating_sensitive),
+    QUESTIONABLE(R.string.search_content_rating_questionable),
+    EXPLICIT(R.string.search_content_rating_explicit),
+    UNKNOWN(R.string.search_content_rating_unknown);
 
     /* Why are their naming schemes so inconsistent lol
        The Gelbooru help page doesn't mention "sensitive" at all but posts seem to regularly use it.
@@ -34,7 +38,8 @@ enum class ImageRating(override val label: String) : PrefEnum<ImageRating> {
 
 
         fun buildQueryListFor(vararg ratings: ImageRating): List<List<String>> {
-            val currentFilter = mutableListOf(FILTER_SAFE, FILTER_SENSITIVE, FILTER_QUESTIONABLE, FILTER_EXPLICIT)
+            val currentFilter =
+                mutableListOf(FILTER_SAFE, FILTER_SENSITIVE, FILTER_QUESTIONABLE, FILTER_EXPLICIT)
             for (rating in ratings) {
                 if (rating in mapping) {
                     currentFilter.remove(mapping[rating])

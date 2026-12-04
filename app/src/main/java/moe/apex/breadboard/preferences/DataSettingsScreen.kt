@@ -181,8 +181,8 @@ fun DataSettingsScreen(navController: NavHostController) {
             LazyExpressiveGroup(desiredTopPadding = null) {
                 item {
                     EnumPref(
-                        title = "Data saver",
-                        summary = currentSettings.dataSaver.label,
+                        title = stringResource(R.string.settings_data_and_storage_data_saver_title),
+                        summary = stringResource(currentSettings.dataSaver.label),
                         enumItems = DataSaver.entries,
                         infoText = "When data saver is enabled, images will load in a " +
                                 "lower resolution by default.\n\n" +

@@ -61,7 +61,7 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     EnumPref(
                         title = stringResource(R.string.settings_appearance_dark_theme_title),
-                        summary = currentSettings.darkTheme.label,
+                        summary = stringResource(currentSettings.darkTheme.label),
                         enumItems = DarkTheme.entries.filter { entry ->
                             // Hide the auto option if system dark theme is not supported
                             !(entry == DarkTheme.AUTO && !doesSystemSupportDarkTheme())
@@ -140,7 +140,7 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     EnumPref(
                         title = stringResource(R.string.settings_appearance_start_page_title),
-                        summary = currentSettings.defaultStartDestination.label,
+                        summary = stringResource(currentSettings.defaultStartDestination.label),
                         enumItems = StartDestination.entries,
                         selectedItem = currentSettings.defaultStartDestination,
                     ) {
@@ -171,7 +171,7 @@ fun LayoutSettingsScreen(navController: NavHostController) {
                 item {
                     EnumPref(
                         title = stringResource(R.string.settings_appearance_hide_app_content_title),
-                        summary = currentSettings.flagSecureMode.label,
+                        summary = stringResource(currentSettings.flagSecureMode.label),
                         enumItems = FlagSecureMode.entries,
                         selectedItem = currentSettings.flagSecureMode
                     ) {

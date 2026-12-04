@@ -13,10 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -70,14 +71,14 @@ import kotlinx.coroutines.launch
 import moe.apex.breadboard.detailview.FlexibleImageGrid
 import moe.apex.breadboard.detailview.FlexibleImageGridDefaults
 import moe.apex.breadboard.image.ImageBoardRequirement
-import moe.apex.breadboard.preferences.Experiment
-import moe.apex.breadboard.preferences.ImageSource
-import moe.apex.breadboard.preferences.LocalPreferences
 import moe.apex.breadboard.largeimageview.OffsetBasedLargeImageView
 import moe.apex.breadboard.navigation.FollowedArtists
 import moe.apex.breadboard.navigation.GeneralSettings
 import moe.apex.breadboard.navigation.RecommendationsSettings
 import moe.apex.breadboard.preferences.BrowseTab
+import moe.apex.breadboard.preferences.Experiment
+import moe.apex.breadboard.preferences.ImageSource
+import moe.apex.breadboard.preferences.LocalPreferences
 import moe.apex.breadboard.preferences.PreferenceKeys
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.tag.IgnoredTagsHelper
@@ -101,12 +102,11 @@ import moe.apex.breadboard.util.TINY_SPACER
 import moe.apex.breadboard.util.bottomAppBarAndNavBarHeight
 import moe.apex.breadboard.util.differenceOlderThan
 import moe.apex.breadboard.util.filterChipSolidColor
-import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.util.onScroll
+import moe.apex.breadboard.util.refreshImageMetadata
 import moe.apex.breadboard.util.rememberPullToRefreshController
 import moe.apex.breadboard.util.saveIgnoreListWithTimestamp
 import moe.apex.breadboard.viewmodel.getGlobalViewModel
-import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.days
 
 
@@ -123,7 +123,8 @@ fun HomeScreen(
     val defaultTab by viewModel.defaultBrowseTab.collectAsState()
 
     val recommendationsProvider by viewModel.recommendationsProvider.collectAsState()
-    val recommendedImages = recommendationsProvider?.recommendedImages?.collectAsState()?.value ?: emptyList()
+    val recommendedImages =
+        recommendationsProvider?.recommendedImages?.collectAsState()?.value ?: emptyList()
 
     val followingProvider by viewModel.followingProvider.collectAsState()
     val followingImages = followingProvider?.images?.collectAsState()?.value ?: emptyList()
@@ -192,7 +193,7 @@ fun HomeScreen(
                     ) {
                         BrowseTab.entries.forEachIndexed { index, tab ->
                             TagPageIndicator(
-                                label = tab.label,
+                                label = stringResource(tab.label),
                                 selected = pagerState.currentPage == index,
                                 onClick = { scope.launch { pagerState.animateScrollToPage(index) } }
                             )
@@ -203,7 +204,7 @@ fun HomeScreen(
                         enter = expandHorizontally(
                             clip = false,
                             animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
-                        )+ fadeIn() + scaleIn(
+                        ) + fadeIn() + scaleIn(
                             animationSpec = MaterialTheme.motionScheme.slowSpatialSpec()
                         ),
                         exit = shrinkHorizontally() + fadeOut() + scaleOut()
@@ -236,7 +237,8 @@ fun HomeScreen(
                     ) { failureResult ->
                         saveIgnoreListWithTimestamp(
                             context = context,
-                            data = prefs.internalIgnoreList.takeIf { it.isNotEmpty() } ?: failureResult
+                            data = prefs.internalIgnoreList.takeIf { it.isNotEmpty() }
+                                ?: failureResult
                         )
                     }
                 }
@@ -324,8 +326,8 @@ fun HomeScreen(
                         modifier = Modifier.padding(vertical = SMALL_LARGE_SPACER.dp),
                         title = "Settings adjustment needed",
                         summary = "Your selected source is Rule34, but you don't have " +
-                                  "all ratings enabled. Enable the 'Recommend all ratings' " +
-                                  "option to start seeing your recommendations. "
+                                "all ratings enabled. Enable the 'Recommend all ratings' " +
+                                "option to start seeing your recommendations. "
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -464,12 +466,13 @@ fun HomeScreen(
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (prefs.followedTags.isEmpty()) {
-                                    val suggestedArtists = remember(prefs.favouriteImages, prefs.followedTags) {
-                                        RecommendationsHelper.getRecommendedArtists(
-                                            images = prefs.favouriteImages,
-                                            followedTags = prefs.followedTags
-                                        )
-                                    }
+                                    val suggestedArtists =
+                                        remember(prefs.favouriteImages, prefs.followedTags) {
+                                            RecommendationsHelper.getRecommendedArtists(
+                                                images = prefs.favouriteImages,
+                                                followedTags = prefs.followedTags
+                                            )
+                                        }
 
                                     if (suggestedArtists.isNotEmpty()) {
                                         BasicExpressiveContainer(position = ListItemPosition.SINGLE_ELEMENT) {
@@ -497,7 +500,7 @@ fun HomeScreen(
                                     } else {
                                         FlexibleImageGridDefaults.NoImages(
                                             text = "You aren't following anyone yet.\n" +
-                                                   "Add some posts to your Favourites and Breadboard will suggest artists for you to follow."
+                                                    "Add some posts to your Favourites and Breadboard will suggest artists for you to follow."
                                         )
                                     }
                                 } else {
@@ -587,7 +590,10 @@ private fun ArtistSuggestions(
 
         FlowRow(
             modifier = Modifier.padding(vertical = SMALL_LARGE_SPACER.dp),
-            horizontalArrangement = Arrangement.spacedBy(CHIP_SPACING.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(
+                CHIP_SPACING.dp,
+                Alignment.CenterHorizontally
+            ),
         ) {
             for (artist in suggestedArtists) {
                 FilterChip(

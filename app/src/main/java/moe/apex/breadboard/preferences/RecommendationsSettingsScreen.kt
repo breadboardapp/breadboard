@@ -5,7 +5,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -47,10 +46,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import moe.apex.breadboard.navigation.IgnoredTagsSettings
 import moe.apex.breadboard.prefs
 import moe.apex.breadboard.tag.IgnoredTagsHelper
@@ -62,9 +63,9 @@ import moe.apex.breadboard.util.LARGE_SPACER
 import moe.apex.breadboard.util.LargeTitleBar
 import moe.apex.breadboard.util.MEDIUM_LARGE_SPACER
 import moe.apex.breadboard.util.MainScreenScaffold
-import moe.apex.breadboard.util.SMALL_SPACER
 import moe.apex.breadboard.util.RecommendationsHelper
 import moe.apex.breadboard.util.SMALL_LARGE_SPACER
+import moe.apex.breadboard.util.SMALL_SPACER
 import moe.apex.breadboard.util.Summary
 import moe.apex.breadboard.util.TitleSummary
 import moe.apex.breadboard.util.bouncyAnimationSpec
@@ -93,7 +94,8 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
     val userPreferencesRepository = LocalContext.current.prefs
     val prefs = LocalPreferences.current
     val recommendationsProvider by viewModel.recommendationsProvider.collectAsState()
-    val recommendedTags = recommendationsProvider?.recommendedTags?.collectAsState()?.value ?: emptyList()
+    val recommendedTags =
+        recommendationsProvider?.recommendedTags?.collectAsState()?.value ?: emptyList()
 
     var showAgeVerificationDialog by remember { mutableStateOf(false) }
     var showIgnored by rememberSaveable { mutableStateOf(false) }
@@ -143,7 +145,8 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
         }
     }
 
-    val pagerState = rememberPagerState(ImageSource.entries.indexOf(prefs.imageSource)) { topTags.size }
+    val pagerState =
+        rememberPagerState(ImageSource.entries.indexOf(prefs.imageSource)) { topTags.size }
 
     fun showUnfollowedToast(tagName: String) {
         showToast(context, "Ignored $tagName")
@@ -208,7 +211,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                                 Summary(
                                     modifier = Modifier.padding(SMALL_LARGE_SPACER.dp),
                                     text = "Add images from ${prefs.imageSource.label} to your " +
-                                           "favourites to start getting personalised recommendations."
+                                            "favourites to start getting personalised recommendations."
                                 )
                                 return@item
                             }
@@ -275,7 +278,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             customItem(
                                 buttonGroupContent = {
                                     Text(
-                                        text = topTags.keys.elementAt(pagerState.currentPage).label,
+                                        text = stringResource(topTags.keys.elementAt(pagerState.currentPage).label),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary,
                                         textAlign = TextAlign.Center,
@@ -313,14 +316,15 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             verticalAlignment = Alignment.Top,
                             beyondViewportPageCount = 0
                         ) { page ->
-                            val tags = topTags[ImageSource.entries[page]] ?: throw IllegalStateException("Recommendations settings pager out of bounds.")
+                            val tags = topTags[ImageSource.entries[page]]
+                                ?: throw IllegalStateException("Recommendations settings pager out of bounds.")
 
                             if (tags.isEmpty()) {
                                 Summary(
                                     modifier = Modifier.padding(SMALL_LARGE_SPACER.dp),
                                     text = "No frequent tags. Add some art from " +
-                                           "${ImageSource.entries[page].label} to your " +
-                                           "favourites to get personalised recommendations."
+                                            "${ImageSource.entries[page].label} to your " +
+                                            "favourites to get personalised recommendations."
                                 )
                                 return@HorizontalPager
                             }
@@ -373,7 +377,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             checked = prefs.recommendAllRatings,
                             title = "Recommend all ratings",
                             summary = "Show images and tags from all ratings. If disabled, only " +
-                                      "show images and tags rated General."
+                                    "show images and tags rated General."
                         ) {
                             if (it && !AgeVerification.hasVerifiedAge(prefs)) {
                                 showAgeVerificationDialog = true
@@ -394,7 +398,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             label = { it.roundToInt().toString() },
                             initialValue = remember { prefs.recommendationsPoolSize.toFloat() },
                             displayValueRange = 0f..20f,
-                            allowedValueRange = 1f .. 20f
+                            allowedValueRange = 1f..20f
                         ) {
                             scope.launch {
                                 userPreferencesRepository.updatePref(
@@ -410,7 +414,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                             SliderPref(
                                 title = "Search size",
                                 initialValue = remember { prefs.recommendationsTagCount.toFloat() },
-                                displayValueRange = 0f .. 5f,
+                                displayValueRange = 0f..5f,
                                 allowedValueRange = 1f..5f
                             ) {
                                 scope.launch {
@@ -432,7 +436,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                                         bottom = MEDIUM_LARGE_SPACER.dp
                                     ),
                                     text = "Your search size will be capped at the number of " +
-                                           "frequent tags."
+                                            "frequent tags."
                                 )
                             }
                         }
@@ -446,7 +450,7 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                         TitleSummary(
                             title = "Manage ignored tags",
                             summary = "View and manage the tags that Breadboard will ignore when " +
-                                      "recommending new content.",
+                                    "recommending new content.",
                             trailingIcon = { ChevronRight() },
                             onClick = {
                                 navController.navigate(IgnoredTagsSettings)
@@ -465,8 +469,8 @@ fun RecommendationsSettingsScreen(navController: NavHostController) {
                     HorizontalDivider()
                     InfoSection(
                         text = "Your chosen search size will apply only when allowed by the " +
-                               "selected image board. Danbooru limits searches to 2 tags without " +
-                               "an API key."
+                                "selected image board. Danbooru limits searches to 2 tags without " +
+                                "an API key."
                     )
                 }
             }

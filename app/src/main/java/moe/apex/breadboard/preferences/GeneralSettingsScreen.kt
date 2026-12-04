@@ -74,7 +74,7 @@ fun GeneralSettingsScreen(navController: NavHostController) {
                 item {
                     EnumPref(
                         title = stringResource(R.string.settings_general_content_source_title),
-                        summary = currentSettings.imageSource.label,
+                        summary = stringResource(currentSettings.imageSource.label),
                         enumItems = ImageSource.entries,
                         selectedItem = currentSettings.imageSource,
                         onSelection = {
